@@ -1,17 +1,17 @@
 ---
-title: "Processi e Interruzioni"
+title: "3.1 Processi e Interruzioni"
+description: "Distinzione tra programma e processo, struttura in memoria del processo, superamento del polling, classificazione delle interruzioni e ciclo ISR/IRET."
 ---
 
-# Il Processo e le Interruzioni
-
 ### Introduzione
+
 Nello studio dei sistemi operativi e dell'architettura dei calcolatori, il funzionamento armonico dell'intero sistema si fonda su due elementi essenziali: la gestione dell'attività dei programmi in memoria e la capacità della CPU di reagire prontamente a eventi interni ed esterni. Fino a quando un programma rimane memorizzato su un disco, esso non è altro che una collezione inerte di bit; per produrre risultati concreti, deve essere prelevato, collocato nella memoria centrale e attivato sotto forma di **processo**. Contemporaneamente, un calcolatore moderno non può permettersi di sprecare tempo prezioso nell'attesa continua dei dispositivi periferici, che operano a velocità enormemente inferiori rispetto al processore. Per risolvere questa asincronia e gestire in tempo reale sia le richieste di servizio sia le situazioni anomale, l'hardware e il sistema operativo integrano il meccanismo delle **interruzioni** (*interrupt*). In questa lezione analizziamo in dettaglio la natura del processo, la distinzione tra entità statica e dinamica, le categorie di interruzioni e il preciso ciclo operativo con cui il processore le rileva, le gestisce e ritorna all'esecuzione originaria senza corruzione di dati.
 
 ---
 
-### Sviluppo dell'argomento core
+### Sviluppo
 
-**1. Dal Programma al Processo: la distinzione tra statico e dinamico**
+#### 1. Dal Programma al Processo: la distinzione tra statico e dinamico
 Per comprendere l'organizzazione del lavoro all'interno di un elaboratore elettronico, il primo passo fondamentale consiste nel distinguere con precisione due concetti che nel linguaggio comune vengono spesso confusi:
 
 *   **Il Programma (Entità statica e passiva):** È un testo scritto in un linguaggio di programmazione e successivamente compilato o assemblato in codice macchina. Risiede stabilmente su una memoria di massa (disco fisso, SSD, memoria flash) sotto forma di file eseguibile. Il programma è "passivo" perché non compie alcuna azione autonoma: è semplicemente una sequenza ordinata di istruzioni codificate e di dati iniziali che occupa spazio di archiviazione ma non consuma cicli di calcolo del processore né spazio nella memoria operativa.
@@ -21,7 +21,7 @@ Tra programma e processo esiste una relazione di tipo "uno a molti": un singolo 
 
 *Esempio didattico:* Se all'interno di un'aula informatica tre studenti aprono contemporaneamente lo stesso ambiente di sviluppo software o lo stesso browser Web, il file eseguibile presente sul disco del computer è unico, ma il sistema operativo crea in memoria tre processi del tutto distinti e indipendenti. Ciascuno di essi possiede i propri dati, le proprie variabili e un'area di memoria riservata non accessibile agli altri.
 
-**2. La struttura del Processo nello spazio di memoria**
+#### 2. La struttura del Processo nello spazio di memoria
 Quando il sistema operativo genera un processo a partire da un programma eseguibile, predispone per esso uno spazio di indirizzamento in memoria centrale articolato in sezioni funzionali ben definite:
 *   **Area Testo (o Codice):** Contiene le istruzioni macchina del programma. Questa zona è generalmente protetta in sola lettura per evitare che il processo stesso o altri programmi possano sovrascrivere il codice durante l'esecuzione.
 *   **Area Dati (Data Segment):** Suddivisa a sua volta in memoria per le variabili globali e costanti inizializzate all'avvio, e per le variabili globali non inizializzate.
@@ -34,7 +34,7 @@ A questo spazio di memoria si associano le **risorse** assegnate al processo: il
 
 ---
 
-**3. Il problema della sincronizzazione e il superamento del Polling**
+#### 3. Il problema della sincronizzazione e il superamento del Polling
 I dispositivi di Input/Output (tastiere, dischi, schede di rete, sensori) operano con tempistiche e frequenze radicalmente diverse da quelle della CPU. Se la CPU dovesse attendere che una periferica completi un trasferimento, rimarrebbe inattiva per milioni di cicli di clock.
 
 Storicamente, il primo approccio adottato per verificare lo stato delle periferiche è stato il **polling** (o controllo ciclico programmato / attesa attiva):
@@ -45,18 +45,18 @@ Per superare questa inefficienza strutturale è stato implementato il paradigma 
 
 ---
 
-**4. Classificazione delle Interruzioni**
+#### 4. Classificazione delle Interruzioni
 Un'**interruzione** (*interrupt*) è un segnale inviato al microprocessore che richiede una sospensione temporanea del flusso delle istruzioni correnti per consentire l'esecuzione immediata di un blocco di codice specializzato.
 
 Le interruzioni si distinguono in due grandi classi:
 
-*   **A. Interruzioni Hardware (o Esterne - Asincrone):**
+*   **A. Interruzioni Hardware (o Esterne — Asincrone):**
     Sono generate da componenti fisici esterni alla CPU tramite apposite linee elettriche di controllo collegate al processore (linee INT o INTR).
     *   *Carattere asincrono:* Possono manifestarsi in qualunque istante del tempo, poiché dipendono da eventi non prevedibili correlati al mondo esterno (la pressione di un tasto sulla tastiera, la ricezione di un pacchetto dalla scheda di rete, il completamento della lettura di un settore da parte del controller del disco).
     *   *Interruzioni temporizzate:* Rientra in questa classe anche il segnale generato a intervalli fissi dal temporizzatore hardware di sistema (*timer* o *clock* di sistema), impiegato dal sistema operativo per tenere traccia del tempo trascorso e regolare l'alternanza dei programmi.
     *   *Interruzioni mascherabili e non mascherabili (NMI):* Le interruzioni ordinarie possono essere temporaneamente "mascherate" (disabilitate o posticipate dalla CPU quando sta eseguendo operazioni critiche indivisibili). Esistono tuttavia interruzioni ad altissima priorità non mascherabili (*Non-Maskable Interrupts* - NMI), riservate a eventi catastrofici come errori di parità della memoria o imminenti cadute della tensione di alimentazione.
 
-*   **B. Interruzioni Software (o Interne / Trap / Eccezioni - Sincrone):**
+*   **B. Interruzioni Software (o Interne / Trap / Eccezioni — Sincrone):**
     Sono generate internamente alla CPU durante e a causa dell'esecuzione di una determinata istruzione macchina.
     *   *Carattere sincrono:* Si verificano esattamente in corrispondenza dell'istruzione che le ha provocate; ripetendo l'esecuzione del programma con i medesimi dati di partenza, l'interruzione si riprodurrà nello stesso punto esatto.
     *   *Eccezioni ed errori di esecuzione:* Condizioni anomale o illegali rilevate dall'unità di controllo o dall'ALU (divisione per zero, tentativo di eseguire un codice operativo inesistente o non valido, violazione dei privilegi di accesso alla memoria).
@@ -66,7 +66,7 @@ Le interruzioni si distinguono in due grandi classi:
 
 ---
 
-**5. Il Meccanismo Hardware e Software di Gestione dell'Interruzione**
+#### 5. Il Meccanismo Hardware e Software di Gestione dell'Interruzione
 La gestione di un'interruzione richiede una cooperazione rigorosa e sincronizzata tra la circuiteria della CPU e il software di base del sistema operativo, articolandosi in fasi sequenziali ben precise:
 
 1.  **Riconoscimento della richiesta:**
@@ -96,7 +96,30 @@ La gestione di un'interruzione richiede una cooperazione rigorosa e sincronizzat
 6. L'istruzione finale `IRET` ripristina PC e PSW dallo stack.
 7. La CPU riprende immediatamente il ciclo di calcolo: per il programma matematico non si è verificata alcuna alterazione logica.
 
----
+:::tip[Idea chiave]
+Un **programma** su disco è passivo; un **processo** in RAM è la sua esecuzione attiva (Testo + Dati + Heap + Stack + risorse). Le **interruzioni** liberano la CPU dal *polling* e seguono sempre il ciclo sicuro: **salva PC/PSW → Vettore → ISR → `IRET`**.
+:::
+
+:::caution[Errore tipico in verifica]
+Non confondere le interruzioni **asincrone** (esterne/hardware, come tastiera o timer, che arrivano in un istante imprevedibile) con quelle **sincrone** (interne/software, come divisione per zero o System Call, causate esattamente dall'istruzione che la CPU sta eseguendo)!
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Qual è la relazione numerica tra programma e processo?</summary>
+  <p>Una relazione <strong>uno a molti</strong>: dallo stesso identico file eseguibile su disco (1 programma) il Sistema Operativo può avviare contemporaneamente più <strong>processi</strong> indipendenti in memoria.</p>
+</details>
+
+<details>
+  <summary><strong>2. Domanda rapida:</strong> Quali due registri vengono salvati automaticamente dall'hardware sullo stack di sistema prima di saltare alla ISR?</summary>
+  <p>Il <strong>Program Counter (PC)</strong> (per ricordare dove riprendere) e il registro di stato <strong>PSW</strong> (flag e modalità della CPU).</p>
+</details>
+
+<details>
+  <summary><strong>3. Vero o Falso:</strong> La CPU interrompe un'istruzione macchina esattamente a metà della sua fase di <em>Execute</em> appena arriva un segnale hardware sulla linea INT.</summary>
+  <p><strong>Falso.</strong> La CPU completa sempre l'istruzione in corso e campiona le linee di interruzione <strong>al termine della fase di Execute</strong>, subito prima del <em>Fetch</em> dell'istruzione successiva.</p>
+</details>
 
 ### Sintesi
 *   Il **programma** è una sequenza passiva di istruzioni memorizzata su disco, mentre il **processo** è l'entità attiva generata dal caricamento del programma in memoria centrale con le relative risorse assegnate.
@@ -107,7 +130,7 @@ La gestione di un'interruzione richiede una cooperazione rigorosa e sincronizzat
 
 ---
 
-### Glossario Finale
+### Glossario
 *   **Programma:** Entità statica memorizzata su supporto secondario, formata da un insieme codificato di istruzioni macchina e dati iniziali.
 *   **Processo:** Entità dinamica rappresentata da un programma in corso di esecuzione nella memoria centrale, comprendente codice, dati, stack, risorse assegnate e lo stato corrente dei registri della CPU.
 *   **Spazio di Indirizzamento:** L'insieme degli indirizzi di memoria centrale fisici o logici a cui un determinato processo ha facoltà di accedere durante la sua esecuzione.

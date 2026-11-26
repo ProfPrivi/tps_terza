@@ -1,0 +1,71 @@
+---
+---
+<figure class="diagramma-box">
+  <svg viewBox="0 0 820 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Confronto tra Modello a Strati del Sistema Operativo e Architettura a Microkernel">
+    <!-- Colonna 1: Modello a Strati -->
+    <rect x="20" y="16" width="375" height="298" rx="12" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="1.5" />
+    <text x="207" y="42" text-anchor="middle" fill="var(--diag-accent)" font-size="14.5" font-weight="700">1. Modello a Strati (Layered)</text>
+    <text x="207" y="60" text-anchor="middle" fill="var(--diag-muted)" font-size="11">Ogni livello usa solo i servizi del livello inferiore</text>
+
+    <g text-anchor="middle" font-size="12" font-weight="700">
+      <rect x="48" y="74" width="318" height="34" rx="7" fill="var(--diag-green-soft)" stroke="var(--diag-green)" />
+      <text x="207" y="96" fill="var(--diag-green)">5. Shell / Applicazioni Utente</text>
+
+      <rect x="48" y="114" width="318" height="32" rx="7" fill="var(--diag-bg)" stroke="var(--diag-border)" />
+      <text x="207" y="135" fill="var(--diag-text)">4. Gestione Informazioni (File)</text>
+
+      <rect x="48" y="152" width="318" height="32" rx="7" fill="var(--diag-bg)" stroke="var(--diag-border)" />
+      <text x="207" y="173" fill="var(--diag-text)">3. Gestione Periferiche (I/O)</text>
+
+      <rect x="48" y="190" width="318" height="32" rx="7" fill="var(--diag-bg)" stroke="var(--diag-border)" />
+      <text x="207" y="211" fill="var(--diag-text)">2. Gestione della Memoria</text>
+
+      <rect x="48" y="228" width="318" height="32" rx="7" fill="var(--diag-rose-soft)" stroke="var(--diag-rose)" />
+      <text x="207" y="249" fill="var(--diag-rose)">1. Gestione Processi e Processore</text>
+
+      <rect x="48" y="266" width="318" height="32" rx="7" fill="var(--diag-amber-soft)" stroke="var(--diag-amber)" />
+      <text x="207" y="287" fill="var(--diag-amber)">0. HARDWARE FISICO</text>
+    </g>
+
+    <!-- Colonna 2: Microkernel -->
+    <rect x="425" y="16" width="375" height="298" rx="12" fill="var(--diag-surface)" stroke="var(--diag-accent)" stroke-width="1.6" />
+    <text x="612" y="42" text-anchor="middle" fill="var(--diag-accent)" font-size="14.5" font-weight="700">2. Architettura a Microkernel</text>
+    <text x="612" y="60" text-anchor="middle" fill="var(--diag-muted)" font-size="11">Servizi spostati in Modalità Utente: più stabile e modulare</text>
+
+    <!-- Area User Mode -->
+    <rect x="445" y="74" width="335" height="106" rx="9" fill="var(--diag-bg)" stroke="var(--diag-green)" stroke-dasharray="5 3" />
+    <text x="457" y="92" fill="var(--diag-green)" font-size="10.5" font-weight="700">MODALITÀ UTENTE (se un servizio va in crash, il SO regge!)</text>
+
+    <g text-anchor="middle" font-size="11" font-weight="700">
+      <rect x="456" y="102" width="96" height="66" rx="7" fill="var(--diag-surface)" stroke="var(--diag-border)" />
+      <text x="504" y="130" fill="var(--diag-text)">App</text>
+      <text x="504" y="147" fill="var(--diag-muted)" font-size="10">Utente</text>
+
+      <rect x="564" y="102" width="96" height="66" rx="7" fill="var(--diag-surface)" stroke="var(--diag-accent)" />
+      <text x="612" y="128" fill="var(--diag-accent)">File &amp;</text>
+      <text x="612" y="145" fill="var(--diag-accent)">Memoria</text>
+
+      <rect x="672" y="102" width="96" height="66" rx="7" fill="var(--diag-surface)" stroke="var(--diag-purple)" />
+      <text x="720" y="128" fill="var(--diag-purple)">Driver</text>
+      <text x="720" y="145" fill="var(--diag-purple)">I/O</text>
+    </g>
+
+    <!-- Frecce IPC -->
+    <g stroke="var(--diag-accent)" stroke-width="1.8">
+      <line x1="504" y1="168" x2="504" y2="206" />
+      <line x1="612" y1="168" x2="612" y2="206" />
+      <line x1="720" y1="168" x2="720" y2="206" />
+    </g>
+    <rect x="532" y="182" width="160" height="20" rx="10" fill="var(--diag-accent)" />
+    <text x="612" y="196" text-anchor="middle" fill="var(--diag-bg)" font-size="10" font-weight="700">Messaggi IPC</text>
+
+    <!-- Microkernel in Kernel Mode -->
+    <rect x="445" y="208" width="335" height="52" rx="8" fill="var(--diag-rose-soft)" stroke="var(--diag-rose)" stroke-width="1.8" />
+    <text x="612" y="230" text-anchor="middle" fill="var(--diag-rose)" font-size="12.5" font-weight="700">MICROKERNEL (Modalità Riservata)</text>
+    <text x="612" y="249" text-anchor="middle" fill="var(--diag-text)" font-size="11">Solo funzioni vitali: CPU · Interruzioni · IPC</text>
+
+    <rect x="445" y="266" width="335" height="32" rx="7" fill="var(--diag-amber-soft)" stroke="var(--diag-amber)" />
+    <text x="612" y="287" text-anchor="middle" fill="var(--diag-amber)" font-size="12" font-weight="700">HARDWARE FISICO</text>
+  </svg>
+  <figcaption class="diagramma-didascalia">Confronto strutturale tra il classico Modello a Strati e l'architettura moderna a Microkernel con comunicazione tramite messaggi IPC.</figcaption>
+</figure>

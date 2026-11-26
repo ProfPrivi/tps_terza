@@ -1,0 +1,161 @@
+---
+---
+<div class="widget-lim" data-widget="text-coder">
+  <div class="widget-header">
+    <p class="widget-title">Lavagna Interattiva: Codifica dei Caratteri (ASCII vs UTF-8 vs UTF-32)</p>
+    <span class="widget-badge">Testo → Bit</span>
+  </div>
+
+  <div class="tc-controls">
+    <label for="tc-input">Scrivi una breve frase (max 16 caratteri):</label>
+    <input id="tc-input" class="widget-input tc-input" type="text" maxlength="16" value="Ciao, mondo!" />
+    <button type="button" class="widget-btn" data-text="Ciao, mondo!">Es. Ciao, mondo!</button>
+    <button type="button" class="widget-btn" data-text="Città 10€">Con accenti e €</button>
+    <button type="button" class="widget-btn" data-text="TPS 3ª 🚀">Con Emoji</button>
+  </div>
+
+  <div class="tc-chars" data-role="chars"></div>
+  <div class="tc-sizes" data-role="sizes"></div>
+</div>
+
+<style>
+  .tc-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+  }
+  .tc-input { width: 190px; font-weight: 700; }
+  .tc-chars {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 1rem;
+  }
+  :global(.tc-card) {
+    background: var(--diag-surface);
+    border: 1px solid var(--diag-border);
+    border-radius: 9px;
+    padding: 0.45rem 0.55rem;
+    min-width: 78px;
+    text-align: center;
+  }
+  :global(.tc-card.non-ascii) {
+    border-color: var(--diag-amber);
+    background: var(--diag-amber-soft);
+  }
+  :global(.tc-glyph) {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--diag-text);
+    line-height: 1.2;
+  }
+  :global(.tc-code) {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.74rem;
+    color: var(--diag-accent);
+    margin-top: 0.2rem;
+  }
+  :global(.tc-bin) {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.7rem;
+    color: var(--diag-muted);
+    margin-top: 0.15rem;
+  }
+  .tc-sizes {
+    background: var(--diag-surface);
+    border: 1px solid var(--diag-border);
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    display: grid;
+    gap: 0.55rem;
+  }
+  :global(.tc-bar-row) {
+    display: grid;
+    grid-template-columns: 155px 1fr 110px;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 0.86rem;
+  }
+  @media (max-width: 600px) {
+    :global(.tc-bar-row) { grid-template-columns: 1fr; gap: 0.2rem; }
+  }
+  :global(.tc-bar-track) {
+    height: 14px;
+    border-radius: 999px;
+    background: var(--diag-bg);
+    border: 1px solid var(--diag-border);
+    overflow: hidden;
+  }
+  :global(.tc-bar-fill) {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.2s ease;
+  }
+</style>
+
+<script>
+  document.querySelectorAll('[data-widget="text-coder"]').forEach((root) => {
+    const input = root.querySelector('.tc-input') as HTMLInputElement;
+    const charsEl = root.querySelector('[data-role="chars"]') as HTMLElement;
+    const sizesEl = root.querySelector('[data-role="sizes"]') as HTMLElement;
+    const encoder = new TextEncoder();
+
+    function render() {
+      const text = input.value || '';
+      const chars = Array.from(text);
+      let hasNonAscii = false;
+
+      charsEl.innerHTML = chars.map((ch) => {
+        const cp = ch.codePointAt(0) || 0;
+        const isAscii = cp <= 127;
+        if (!isAscii) hasNonAscii = true;
+        const hex = 'U+' + cp.toString(16).toUpperCase().padStart(4, '0');
+        const bin = isAscii ? cp.toString(2).padStart(7, '0') : `${encoder.encode(ch).length} byte UTF-8`;
+        const display = ch === ' ' ? '␣' : ch;
+        return `
+          <div class="tc-card ${isAscii ? '' : 'non-ascii'}">
+            <div class="tc-glyph">${display}</div>
+            <div class="tc-code">${cp} · ${hex}</div>
+            <div class="tc-bin">${bin}</div>
+          </div>
+        `;
+      }).join('');
+
+      const n = chars.length;
+      const asciiBits = n * 7;
+      const utf8Bits = encoder.encode(text).length * 8;
+      const utf32Bits = n * 32;
+      const maxBits = Math.max(1, utf32Bits);
+
+      sizesEl.innerHTML = `
+        <div class="tc-bar-row">
+          <strong>ASCII (7 bit)</strong>
+          <div class="tc-bar-track"><div class="tc-bar-fill" style="width:${(asciiBits / maxBits) * 100}%;background:${hasNonAscii ? 'var(--diag-rose)' : 'var(--diag-green)'}"></div></div>
+          <span>${hasNonAscii ? 'Non codificabile!' : `${asciiBits} bit`}</span>
+        </div>
+        <div class="tc-bar-row">
+          <strong>UTF-8 (variabile)</strong>
+          <div class="tc-bar-track"><div class="tc-bar-fill" style="width:${(utf8Bits / maxBits) * 100}%;background:var(--diag-accent)"></div></div>
+          <span>${utf8Bits} bit (${utf8Bits / 8} B)</span>
+        </div>
+        <div class="tc-bar-row">
+          <strong>UTF-32 (fisso)</strong>
+          <div class="tc-bar-track"><div class="tc-bar-fill" style="width:100%;background:var(--diag-purple)"></div></div>
+          <span>${utf32Bits} bit (${utf32Bits / 8} B)</span>
+        </div>
+      `;
+    }
+
+    input.addEventListener('input', render);
+    root.querySelectorAll('[data-text]').forEach((b) => {
+      b.addEventListener('click', () => {
+        input.value = (b as HTMLElement).dataset.text || '';
+        render();
+      });
+    });
+
+    render();
+  });
+</script>

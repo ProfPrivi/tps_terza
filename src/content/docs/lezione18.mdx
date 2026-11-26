@@ -1,0 +1,86 @@
+---
+title: "1.8 Numeri Reali, Virgola Mobile e Normalizzazione"
+description: "Rappresentazione in virgola fissa e virgola mobile, notazione esponenziale (mantissa ed esponente) e normalizzazione in base 10 e base 2."
+---
+import NormalizzazioneVirgolaMobile from '../../components/diagrammi/NormalizzazioneVirgolaMobile.astro';
+
+### Introduzione
+
+Nelle lezioni precedenti abbiamo analizzato in che modo un elaboratore gestisce e memorizza i numeri interi. Tuttavia, il mondo reale e i calcoli informatici richiedono la capacità di elaborare anche grandezze non intere (si pensi al calcolo di uno stipendio, alla misura di una temperatura o a calcoli fisici complessi). In questa lezione scopriremo come l'informatica affronta il problema di memorizzare i numeri reali (quelli "con la virgola") in modo efficiente, introducendo il concetto di "virgola mobile" e la tecnica della "normalizzazione", essenziali per comprimere numeri grandissimi o estremamente microscopici all'interno della memoria limitata di un computer.
+
+### Sviluppo
+
+#### 1. Virgola Fissa vs. Virgola Mobile
+La rappresentazione dei numeri reali, ovvero non interi, all'interno di un sistema informatico o matematico può essere fatta usando due metodi principali:
+*   **La virgola fissa (fixed point):** I numeri vengono scritti per esteso, mantenendo fissa la posizione del punto decimale. *(Attenzione: in informatica, per scrivere i numeri decimali si usa sempre il punto al posto della virgola, secondo la notazione anglosassone)*. Esempi: `1.5`, `0.00123`, `12.564`.
+*   **La virgola mobile (floating point):** È un metodo molto più compatto, in cui il punto decimale "scivola" per adattarsi alla grandezza del numero. Esempi: `3E-4`, `12E+18`, `1.47E-3`.
+
+#### 2. La Notazione Scientifica o Esponenziale
+Il metodo della virgola mobile viene chiamato anche "notazione scientifica" o "rappresentazione esponenziale". Questo tipo di rappresentazione viene utilizzato solitamente nei calcoli scientifici, quando si devono trattare numeri molto grandi o molto piccoli, permettendo di scriverli in una forma compatta e facilmente leggibile.
+In questa notazione, il numero è composto da due parti separate dalla lettera **E**:
+*   **Mantissa:** È il numero che precede la lettera E.
+*   **Esponente:** È il numero che segue la lettera E, e indica la potenza a cui elevare la base 10.
+
+In pratica, la lettera E sta al posto di "10 elevato a". La potenza di 10 va moltiplicata per la mantissa.
+
+*Esempio didattico:* La scritta `7.2342 E-5` significa 7.2342 × 10<sup>−5</sup> = `0.000072342`.
+Un numero lunghissimo come `0.000000000000003` si scrive semplicemente `3 E-15`, mentre `123000000000000` diventa `1.23 E+14`.
+
+#### 3. La Normalizzazione in Base 10
+Per evitare ambiguità (dato che un numero si potrebbe scrivere in tanti modi diversi, spostando la virgola e cambiando l'esponente), i matematici e gli informatici utilizzano la **notazione esponenziale normalizzata**.
+In questa rappresentazione rigorosa, la mantissa deve sempre essere un numero che, in valore assoluto, sia maggiore o uguale a 1 e minore di 10.
+
+*Esempio didattico:* Consideriamo il numero `125.74 E+14`. Esso non è normalizzato perché `125.74` è maggiore di 10. Per normalizzarlo, spostiamo la virgola di due posti verso sinistra, aumentando di conseguenza l'esponente di 2: il risultato normalizzato sarà **1.2574 E+16**.
+
+#### 4. La Trasposizione nel Mondo Binario: Normalizzare in Base 2
+Tutte queste regole devono essere tradotte in binario, poiché i numeri all'interno del computer sono rappresentati con sequenze di bit.
+Così come nel sistema decimale (base 10) la mantissa deve essere compresa tra 1 e 10, in base 2 la rappresentazione in virgola mobile normalizzata prevede che la mantissa sia maggiore o uguale a 1 e strettamente minore di 2.
+
+Questo porta a una conseguenza formidabile: in base 2, se la parte intera deve essere ≥ 1 e &lt; 2, **la parte intera varrà sempre e solo 1**!
+
+*Esempio pratico:* Dato il numero binario 1001.011<sub>2</sub> × 2<sup>−5</sup>, spostiamo il punto di 3 posizioni verso sinistra aumentando l'esponente di +3: otteniamo **1.001011<sub>2</sub> × 2<sup>−2</sup>**.
+La forma universale di un numero binario normalizzato sarà sempre: **1.bbbb<sub>2</sub> × 2<sup>n</sup>**.
+
+<NormalizzazioneVirgolaMobile />
+
+:::tip[Idea chiave]
+Normalizzare un numero in binario significa spostare il punto fino ad avere **una sola cifra `1` davanti al punto** (`1.bbbb × 2^n`). Questo rende la forma unica e prepara il terreno per lo standard IEEE 754!
+:::
+
+:::caution[Errore tipico in verifica]
+Attenzione al segno della variazione dell'esponente quando sposti il punto:
+* Se sposti il punto a **sinistra** di *k* posti (il numero davanti rimpicciolisce), devi **aggiungere `+k`** all'esponente (es. `1001 × 2^-5` → `1.001 × 2^-2`).
+* Se sposti il punto a **destra** di *k* posti (il numero davanti ingrandisce), devi **togliere `-k`** all'esponente!
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Quali sono le due parti principali di un numero scritto in virgola mobile?</summary>
+  <p>La <strong>mantissa</strong> (le cifre significative) e l'<strong>esponente</strong> (la potenza della base per cui moltiplicare la mantissa).</p>
+</details>
+
+<details>
+  <summary><strong>2. Domanda rapida:</strong> Come diventa <code>101.1</code><sub>2</sub> × 2<sup>3</sup> una volta normalizzato?</summary>
+  <p>Spostiamo il punto di 2 posizioni a sinistra e aggiungiamo +2 all'esponente: diventa <strong><code>1.011</code><sub>2</sub> × 2<sup>5</sup></strong>.</p>
+</details>
+
+<details>
+  <summary><strong>3. Vero o Falso:</strong> In un numero binario normalizzato (diverso da zero), la cifra immediatamente a sinistra del punto può essere sia 0 sia 1.</summary>
+  <p><strong>Falso.</strong> Poiché la mantissa deve soddisfare 1 ≤ M &lt; 2, la parte intera è <strong>sempre e solo 1</strong>.</p>
+</details>
+
+### Sintesi
+*   I numeri reali possono essere espressi in virgola fissa (*fixed point*, con la virgola che resta ferma) o in virgola mobile (*floating point*, ideale per gestire numeri molto piccoli o giganteschi).
+*   Nella virgola mobile o notazione scientifica, il numero è scisso in una **mantissa** (il valore) e un **esponente** (la potenza della base).
+*   Normalizzare un numero decimale significa spostare la virgola in modo che la mantissa sia compresa tra 1 e 9,99... (cioè maggiore o uguale a 1 e minore di 10).
+*   Nel sistema binario, normalizzare significa far scorrere il punto decimale in modo che la mantissa sia compresa tra 1 e 2. Pertanto, la parte intera del numero binario sarà sempre e soltanto `1`.
+
+---
+
+### Glossario
+*   **Fixed point (Virgola fissa):** Notazione in cui la posizione del punto decimale è rigida, usata generalmente per esprimere numeri non esageratamente grandi o piccoli.
+*   **Floating point (Virgola mobile):** Notazione compatta che adotta una mantissa e un esponente, consentendo al punto decimale di scorrere per rappresentare in modo agile ordini di grandezza estremi.
+*   **Mantissa:** Nei numeri in virgola mobile, è la porzione di cifre che precede l'esponente e definisce le cifre significative del valore.
+*   **Esponente:** Il valore che indica la potenza (di 10 in base decimale, di 2 in base binaria) a cui deve essere moltiplicata la mantissa per ottenere il numero reale.
+*   **Normalizzazione:** Regola matematica per standardizzare la scrittura in virgola mobile, imponendo che la parte intera della mantissa sia costituita da un'unica cifra significativa diversa da zero.

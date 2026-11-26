@@ -1,0 +1,99 @@
+---
+---
+<figure class="diagramma-box">
+  <svg viewBox="0 0 820 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Campionamento di un segnale audio analogico e schema del video interlacciato">
+    <!-- Box 1: Campionamento Audio -->
+    <rect x="20" y="16" width="435" height="268" rx="12" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="1.5" />
+    <text x="38" y="42" fill="var(--diag-accent)" font-size="14" font-weight="700">1. Campionamento Audio (Analogico → Digitale)</text>
+    <text x="38" y="60" fill="var(--diag-muted)" font-size="11.5">Il segnale continuo viene "fotografato" a intervalli regolari Δt</text>
+
+    <!-- Assi -->
+    <line x1="50" y1="230" x2="430" y2="230" stroke="var(--diag-muted)" stroke-width="1.2" />
+    <line x1="50" y1="84" x2="50" y2="235" stroke="var(--diag-muted)" stroke-width="1.2" />
+    <text x="428" y="246" text-anchor="end" fill="var(--diag-muted)" font-size="10">Tempo (intervalli Δt)</text>
+
+    <!-- Onda analogica originale -->
+    <path d="M 55 180 C 100 85, 165 85, 220 160 C 275 235, 340 220, 415 110"
+          fill="none" stroke="var(--diag-amber)" stroke-width="2.5" stroke-dasharray="5 3" />
+
+    <!-- Campioni verticali e punti -->
+    <g stroke="var(--diag-accent)" stroke-width="1.8">
+      <line x1="85" y1="230" x2="85" y2="132" />
+      <line x1="125" y1="230" x2="125" y2="106" />
+      <line x1="165" y1="230" x2="165" y2="118" />
+      <line x1="205" y1="230" x2="205" y2="148" />
+      <line x1="245" y1="230" x2="245" y2="188" />
+      <line x1="285" y1="230" x2="285" y2="208" />
+      <line x1="325" y1="230" x2="325" y2="195" />
+      <line x1="365" y1="230" x2="365" y2="162" />
+      <line x1="405" y1="230" x2="405" y2="122" />
+    </g>
+    <g fill="var(--diag-green)" stroke="var(--diag-bg)" stroke-width="1.5">
+      <circle cx="85" cy="132" r="4.5" />
+      <circle cx="125" cy="106" r="4.5" />
+      <circle cx="165" cy="118" r="4.5" />
+      <circle cx="205" cy="148" r="4.5" />
+      <circle cx="245" cy="188" r="4.5" />
+      <circle cx="285" cy="208" r="4.5" />
+      <circle cx="325" cy="195" r="4.5" />
+      <circle cx="365" cy="162" r="4.5" />
+      <circle cx="405" cy="122" r="4.5" />
+    </g>
+
+    <!-- Legenda -->
+    <line x1="48" y1="266" x2="72" y2="266" stroke="var(--diag-amber)" stroke-width="2.5" stroke-dasharray="5 3" />
+    <text x="78" y="270" fill="var(--diag-muted)" font-size="11">Onda sonora analogica</text>
+    <circle cx="248" cy="266" r="4.5" fill="var(--diag-green)" />
+    <text x="258" y="270" fill="var(--diag-muted)" font-size="11">Valori campionati (bit)</text>
+
+    <!-- Box 2: Frame Interlacciato & Codec -->
+    <rect x="475" y="16" width="325" height="268" rx="12" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="1.5" />
+    <text x="493" y="42" fill="var(--diag-accent)" font-size="14" font-weight="700">2. Video: Frame Interlacciato</text>
+    <text x="493" y="60" fill="var(--diag-muted)" font-size="11.5">Due semiquadri (righe dispari + pari) formano 1 frame</text>
+
+    <!-- Semiquadro 1 (dispari) -->
+    <rect x="493" y="78" width="84" height="74" rx="6" fill="var(--diag-bg)" stroke="var(--diag-border)" />
+    <g stroke="var(--diag-accent)" stroke-width="3">
+      <line x1="501" y1="90" x2="569" y2="90" />
+      <line x1="501" y1="106" x2="569" y2="106" />
+      <line x1="501" y1="122" x2="569" y2="122" />
+      <line x1="501" y1="138" x2="569" y2="138" />
+    </g>
+    <text x="535" y="167" text-anchor="middle" fill="var(--diag-accent)" font-size="10.5" font-weight="600">Righe dispari</text>
+
+    <text x="590" y="121" text-anchor="middle" fill="var(--diag-text)" font-size="18" font-weight="700">+</text>
+
+    <!-- Semiquadro 2 (pari) -->
+    <rect x="603" y="78" width="84" height="74" rx="6" fill="var(--diag-bg)" stroke="var(--diag-border)" />
+    <g stroke="var(--diag-amber)" stroke-width="3">
+      <line x1="611" y1="98" x2="679" y2="98" />
+      <line x1="611" y1="114" x2="679" y2="114" />
+      <line x1="611" y1="130" x2="679" y2="130" />
+      <line x1="611" y1="146" x2="679" y2="146" />
+    </g>
+    <text x="645" y="167" text-anchor="middle" fill="var(--diag-amber)" font-size="10.5" font-weight="600">Righe pari</text>
+
+    <text x="698" y="121" text-anchor="middle" fill="var(--diag-text)" font-size="18" font-weight="700">=</text>
+
+    <!-- Frame completo -->
+    <rect x="709" y="78" width="76" height="74" rx="6" fill="var(--diag-bg)" stroke="var(--diag-green)" stroke-width="1.8" />
+    <g stroke-width="3">
+      <line x1="716" y1="90" x2="778" y2="90" stroke="var(--diag-accent)" />
+      <line x1="716" y1="98" x2="778" y2="98" stroke="var(--diag-amber)" />
+      <line x1="716" y1="106" x2="778" y2="106" stroke="var(--diag-accent)" />
+      <line x1="716" y1="114" x2="778" y2="114" stroke="var(--diag-amber)" />
+      <line x1="716" y1="122" x2="778" y2="122" stroke="var(--diag-accent)" />
+      <line x1="716" y1="130" x2="778" y2="130" stroke="var(--diag-amber)" />
+      <line x1="716" y1="138" x2="778" y2="138" stroke="var(--diag-accent)" />
+      <line x1="716" y1="146" x2="778" y2="146" stroke="var(--diag-amber)" />
+    </g>
+    <text x="747" y="167" text-anchor="middle" fill="var(--diag-green)" font-size="10.5" font-weight="700">1 Frame</text>
+
+    <!-- Box Codec -->
+    <rect x="493" y="186" width="290" height="82" rx="8" fill="var(--diag-bg)" stroke="var(--diag-border)" />
+    <text x="638" y="208" text-anchor="middle" fill="var(--diag-purple)" font-size="12.5" font-weight="700">Ruolo del CODEC (COmpressore / DECompressore)</text>
+    <text x="638" y="230" text-anchor="middle" fill="var(--diag-text)" font-size="11.5">Acquisizione: comprime pixel + audio (H.264, Xvid)</text>
+    <text x="638" y="250" text-anchor="middle" fill="var(--diag-muted)" font-size="11.5">Riproduzione: decomprime in tempo reale (25–30 FPS)</text>
+  </svg>
+  <figcaption class="diagramma-didascalia">Digitalizzazione del suono tramite campionamento e costruzione di un fotogramma video interlacciato con compressione tramite Codec.</figcaption>
+</figure>

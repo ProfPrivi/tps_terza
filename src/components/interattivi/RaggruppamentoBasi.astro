@@ -1,0 +1,192 @@
+---
+---
+<div class="widget-lim" data-widget="basi-group">
+  <div class="widget-header">
+    <p class="widget-title">Lavagna Interattiva: Raggruppamento Binario ↔ Esadecimale e Ottale</p>
+    <span class="widget-badge">Quaterne &amp; Triplette</span>
+  </div>
+
+  <div class="bg-controls">
+    <label for="bg-input">Inserisci valore (Decimale o Hex con <code>0x</code>):</label>
+    <input id="bg-input" class="widget-input bg-input" type="text" value="0x2F7" />
+    <button type="button" class="widget-btn" data-val="0x2F7">Es. 2F7₁₆</button>
+    <button type="button" class="widget-btn" data-val="0xC3B">Es. C3B₁₆</button>
+    <button type="button" class="widget-btn" data-val="16034">Es. 16034₁₀</button>
+    <button type="button" class="widget-btn" data-val="35">Es. 35₁₀</button>
+  </div>
+
+  <div class="bg-summary" data-role="summary"></div>
+
+  <div class="bg-sections">
+    <div class="bg-card">
+      <div class="bg-card-title">Base 2 ↔ Base 16 (Quaterne da 4 bit — Nibble)</div>
+      <div class="bg-groups" data-role="hex-groups"></div>
+    </div>
+
+    <div class="bg-card">
+      <div class="bg-card-title">Base 2 ↔ Base 8 (Triplette da 3 bit)</div>
+      <div class="bg-groups" data-role="oct-groups"></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .bg-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+  }
+  .bg-input { width: 130px; font-weight: 700; }
+  .bg-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+  :global(.bg-pill) {
+    flex: 1 1 160px;
+    background: var(--diag-surface);
+    border: 1px solid var(--diag-border);
+    border-radius: 10px;
+    padding: 0.6rem 0.85rem;
+  }
+  :global(.bg-pill-label) {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: var(--diag-muted);
+    font-weight: 700;
+  }
+  :global(.bg-pill-val) {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--diag-text);
+    word-break: break-all;
+  }
+  .bg-sections {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 0.9rem;
+  }
+  .bg-card {
+    background: var(--diag-surface);
+    border: 1px solid var(--diag-border);
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+  }
+  .bg-card-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--diag-accent);
+    margin-bottom: 0.7rem;
+  }
+  .bg-groups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+  :global(.bg-chunk) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: var(--diag-bg);
+    border: 1.5px solid var(--diag-border);
+    border-radius: 8px;
+    padding: 0.45rem 0.65rem;
+    min-width: 64px;
+  }
+  :global(.bg-chunk-bits) {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--diag-text);
+  }
+  :global(.bg-chunk-arrow) {
+    font-size: 0.8rem;
+    color: var(--diag-muted);
+    line-height: 1.1;
+  }
+  :global(.bg-chunk-digit) {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--diag-green);
+  }
+  :global(.bg-chunk.oct .bg-chunk-digit) {
+    color: var(--diag-amber);
+  }
+</style>
+
+<script>
+  document.querySelectorAll('[data-widget="basi-group"]').forEach((root) => {
+    const input = root.querySelector('.bg-input') as HTMLInputElement;
+    const summaryEl = root.querySelector('[data-role="summary"]') as HTMLElement;
+    const hexEl = root.querySelector('[data-role="hex-groups"]') as HTMLElement;
+    const octEl = root.querySelector('[data-role="oct-groups"]') as HTMLElement;
+
+    function parseVal(raw: string): number {
+      const s = raw.trim().toUpperCase();
+      if (!s) return 0;
+      if (s.startsWith('0X')) {
+        const n = parseInt(s.slice(2), 16);
+        return Number.isNaN(n) ? 0 : Math.min(65535, Math.max(0, n));
+      }
+      if (/^[0-9]+$/.test(s)) {
+        return Math.min(65535, Math.max(0, parseInt(s, 10)));
+      }
+      if (/^[0-9A-F]+$/.test(s)) {
+        return Math.min(65535, Math.max(0, parseInt(s, 16)));
+      }
+      return 0;
+    }
+
+    function chunkBits(bin: string, size: number): string[] {
+      const padLen = Math.ceil(bin.length / size) * size;
+      const padded = bin.padStart(padLen, '0');
+      const res: string[] = [];
+      for (let i = 0; i < padded.length; i += size) {
+        res.push(padded.slice(i, i + size));
+      }
+      return res;
+    }
+
+    function render() {
+      const num = parseVal(input.value);
+      const bin = num.toString(2);
+      const hex = num.toString(16).toUpperCase();
+      const oct = num.toString(8);
+
+      summaryEl.innerHTML = `
+        <div class="bg-pill"><div class="bg-pill-label">Decimale (Base 10)</div><div class="bg-pill-val">${num}</div></div>
+        <div class="bg-pill"><div class="bg-pill-label">Binario (Base 2)</div><div class="bg-pill-val">${bin}</div></div>
+        <div class="bg-pill"><div class="bg-pill-label">Esadecimale (Base 16)</div><div class="bg-pill-val" style="color:var(--diag-green)">${hex}</div></div>
+        <div class="bg-pill"><div class="bg-pill-label">Ottale (Base 8)</div><div class="bg-pill-val" style="color:var(--diag-amber)">${oct}</div></div>
+      `;
+
+      const hexChunks = chunkBits(bin, 4);
+      hexEl.innerHTML = hexChunks.map((c) => {
+        const d = parseInt(c, 2).toString(16).toUpperCase();
+        return `<div class="bg-chunk"><span class="bg-chunk-bits">${c}</span><span class="bg-chunk-arrow">↓</span><span class="bg-chunk-digit">${d}</span></div>`;
+      }).join('');
+
+      const octChunks = chunkBits(bin, 3);
+      octEl.innerHTML = octChunks.map((c) => {
+        const d = parseInt(c, 2).toString(8);
+        return `<div class="bg-chunk oct"><span class="bg-chunk-bits">${c}</span><span class="bg-chunk-arrow">↓</span><span class="bg-chunk-digit">${d}</span></div>`;
+      }).join('');
+    }
+
+    input.addEventListener('input', render);
+    root.querySelectorAll('[data-val]').forEach((b) => {
+      b.addEventListener('click', () => {
+        input.value = (b as HTMLElement).dataset.val || '0';
+        render();
+      });
+    });
+
+    render();
+  });
+</script>

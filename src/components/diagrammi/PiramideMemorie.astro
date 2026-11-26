@@ -1,0 +1,54 @@
+---
+---
+<figure class="diagramma-box">
+  <svg viewBox="0 0 820 345" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Piramide della Gerarchia delle Memorie con velocità, costo e capacità">
+    <defs>
+      <marker id="arr-up" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diag-rose)" />
+      </marker>
+      <marker id="arr-dn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diag-green)" />
+      </marker>
+    </defs>
+
+    <!-- Freccia sinistra: Velocità & Costo -->
+    <line x1="76" y1="295" x2="76" y2="38" stroke="var(--diag-rose)" stroke-width="3" marker-end="url(#arr-up)" />
+    <text x="64" y="138" text-anchor="end" fill="var(--diag-rose)" font-size="12" font-weight="700">Velocità ↑</text>
+    <text x="64" y="158" text-anchor="end" fill="var(--diag-rose)" font-size="12" font-weight="700">Costo/GB ↑</text>
+    <text x="64" y="182" text-anchor="end" fill="var(--diag-muted)" font-size="10.5">Più vicina</text>
+    <text x="64" y="196" text-anchor="end" fill="var(--diag-muted)" font-size="10.5">alla CPU</text>
+
+    <!-- Livello 1: Registri (vertice) -->
+    <polygon points="410,22 480,82 340,82" fill="var(--diag-rose-soft)" stroke="var(--diag-rose)" stroke-width="2" />
+    <text x="410" y="64" text-anchor="middle" fill="var(--diag-rose)" font-size="12.5" font-weight="700">Registri</text>
+    <text x="410" y="77" text-anchor="middle" fill="var(--diag-muted)" font-size="9.5">pochi Byte</text>
+
+    <!-- Livello 2: Cache -->
+    <polygon points="334,90 486,90 546,146 274,146" fill="var(--diag-amber-soft)" stroke="var(--diag-amber)" stroke-width="2" />
+    <text x="410" y="116" text-anchor="middle" fill="var(--diag-amber)" font-size="14" font-weight="700">Memoria Cache (L1 / L2 / L3)</text>
+    <text x="410" y="135" text-anchor="middle" fill="var(--diag-text)" font-size="11">KB – pochi MB · "Vassoio sul bancone" della CPU</text>
+
+    <!-- Livello 3: RAM -->
+    <polygon points="268,154 552,154 614,218 206,218" fill="var(--diag-accent-soft)" stroke="var(--diag-accent)" stroke-width="2" />
+    <text x="410" y="183" text-anchor="middle" fill="var(--diag-accent)" font-size="14.5" font-weight="700">Memoria Centrale (RAM)</text>
+    <text x="410" y="203" text-anchor="middle" fill="var(--diag-text)" font-size="11.5">8 – 64 GB · Volatile · Contiene SO e programmi attivi</text>
+
+    <!-- Livello 4: Memorie di Massa -->
+    <polygon points="200,226 620,226 690,298 130,298" fill="var(--diag-green-soft)" stroke="var(--diag-green)" stroke-width="2" />
+    <text x="410" y="258" text-anchor="middle" fill="var(--diag-green)" font-size="15" font-weight="700">Memorie di Massa (SSD e Hard Disk HDD)</text>
+    <text x="410" y="280" text-anchor="middle" fill="var(--diag-text)" font-size="11.5">Centinaia di GB – vari TB · Non volatili (permanenti)</text>
+
+    <!-- Freccia destra: Capacità -->
+    <line x1="744" y1="38" x2="744" y2="295" stroke="var(--diag-green)" stroke-width="3" marker-end="url(#arr-dn)" />
+    <text x="756" y="148" fill="var(--diag-green)" font-size="12" font-weight="700">Capacità ↓</text>
+    <text x="756" y="168" fill="var(--diag-muted)" font-size="10.5">Costo</text>
+    <text x="756" y="182" fill="var(--diag-muted)" font-size="10.5">minore</text>
+
+    <!-- Nota ROM -->
+    <rect x="130" y="310" width="560" height="26" rx="6" fill="var(--diag-surface)" stroke="var(--diag-border)" />
+    <text x="410" y="327" text-anchor="middle" fill="var(--diag-muted)" font-size="11">
+      Nota: sulla scheda madre è presente anche la <tspan fill="var(--diag-accent)" font-weight="700">ROM</tspan> (non volatile, sola lettura), contenente il firmware BIOS/UEFI di avvio.
+    </text>
+  </svg>
+  <figcaption class="diagramma-didascalia">La piramide della gerarchia delle memorie: compromesso fisico tra velocità di accesso, capacità di archiviazione e costo.</figcaption>
+</figure>

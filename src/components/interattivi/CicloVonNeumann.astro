@@ -1,0 +1,225 @@
+---
+---
+<div class="widget-lim" data-widget="von-neumann">
+  <div class="widget-header">
+    <p class="widget-title">Lavagna Interattiva: Architettura di Von Neumann e Ciclo Fetch-Decode-Execute</p>
+    <span class="widget-badge">Simulatore Ciclo Macchina</span>
+  </div>
+
+  <div class="vn-controls">
+    <button type="button" class="widget-btn" data-phase="0">0. Pronto</button>
+    <button type="button" class="widget-btn" data-phase="1">1. FETCH (Prelievo)</button>
+    <button type="button" class="widget-btn" data-phase="2">2. DECODE (Decodifica)</button>
+    <button type="button" class="widget-btn" data-phase="3">3. EXECUTE (Esecuzione)</button>
+    <button type="button" class="widget-btn primary" data-act="next">Fase successiva →</button>
+  </div>
+
+  <div class="vn-caption" data-role="caption"></div>
+
+  <svg viewBox="0 0 820 355" xmlns="http://www.w3.org/2000/svg" class="vn-svg" role="img" aria-label="Schema interattivo dell'architettura di Von Neumann">
+    <!-- CPU -->
+    <rect x="20" y="18" width="320" height="315" rx="14" fill="var(--diag-surface)" stroke="var(--diag-accent)" stroke-width="2" />
+    <text x="180" y="44" text-anchor="middle" fill="var(--diag-accent)" font-size="15" font-weight="800">CPU (Processore)</text>
+
+    <!-- CU -->
+    <rect data-el="cu" x="40" y="60" width="280" height="58" rx="9" fill="var(--diag-bg)" stroke="var(--diag-border)" stroke-width="1.8" />
+    <text x="180" y="84" text-anchor="middle" fill="var(--diag-text)" font-size="13.5" font-weight="700">CU — Unità di Controllo</text>
+    <text data-txt="cu" x="180" y="104" text-anchor="middle" fill="var(--diag-muted)" font-size="11">In attesa del segnale di Clock</text>
+
+    <!-- Registri PC e IR -->
+    <rect data-el="pc" x="40" y="132" width="132" height="56" rx="9" fill="var(--diag-bg)" stroke="var(--diag-border)" stroke-width="1.8" />
+    <text x="106" y="153" text-anchor="middle" fill="var(--diag-muted)" font-size="11" font-weight="700">Program Counter (PC)</text>
+    <text data-txt="pc" x="106" y="176" text-anchor="middle" fill="var(--diag-accent)" font-size="15" font-family="monospace" font-weight="800">0x01</text>
+
+    <rect data-el="ir" x="188" y="132" width="132" height="56" rx="9" fill="var(--diag-bg)" stroke="var(--diag-border)" stroke-width="1.8" />
+    <text x="254" y="153" text-anchor="middle" fill="var(--diag-muted)" font-size="11" font-weight="700">Instruction Reg. (IR)</text>
+    <text data-txt="ir" x="254" y="176" text-anchor="middle" fill="var(--diag-amber)" font-size="13.5" font-family="monospace" font-weight="800">—</text>
+
+    <!-- ALU + Accumulatore -->
+    <rect data-el="alu" x="40" y="204" width="280" height="112" rx="10" fill="var(--diag-bg)" stroke="var(--diag-border)" stroke-width="1.8" />
+    <text x="180" y="228" text-anchor="middle" fill="var(--diag-text)" font-size="13.5" font-weight="700">ALU — Unità Aritmetico-Logica</text>
+    <text data-txt="alu" x="180" y="248" text-anchor="middle" fill="var(--diag-muted)" font-size="11">Esegue calcoli e confronti logici</text>
+
+    <rect data-el="acc" x="68" y="262" width="224" height="40" rx="8" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="1.5" />
+    <text x="122" y="287" text-anchor="middle" fill="var(--diag-muted)" font-size="11" font-weight="700">Accumulatore:</text>
+    <text data-txt="acc" x="228" y="288" text-anchor="middle" fill="var(--diag-green)" font-size="16" font-family="monospace" font-weight="800">10</text>
+
+    <!-- BUS DI SISTEMA (centro) -->
+    <g>
+      <rect data-el="bus-addr" x="355" y="78" width="145" height="36" rx="7" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="1.8" />
+      <text x="427" y="100" text-anchor="middle" fill="var(--diag-text)" font-size="11.5" font-weight="700">Bus Indirizzi →</text>
+
+      <rect data-el="bus-data" x="355" y="156" width="145" height="36" rx="7" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="1.8" />
+      <text x="427" y="178" text-anchor="middle" fill="var(--diag-text)" font-size="11.5" font-weight="700">↔ Bus Dati ↔</text>
+
+      <rect data-el="bus-ctrl" x="355" y="234" width="145" height="36" rx="7" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="1.8" />
+      <text x="427" y="256" text-anchor="middle" fill="var(--diag-text)" font-size="11.5" font-weight="700">Bus Controllo →</text>
+    </g>
+
+    <!-- Linee di connessione -->
+    <line x1="340" y1="96" x2="355" y2="96" stroke="var(--diag-muted)" stroke-width="2" />
+    <line x1="500" y1="96" x2="515" y2="96" stroke="var(--diag-muted)" stroke-width="2" />
+    <line x1="340" y1="174" x2="355" y2="174" stroke="var(--diag-muted)" stroke-width="2" />
+    <line x1="500" y1="174" x2="515" y2="174" stroke="var(--diag-muted)" stroke-width="2" />
+    <line x1="340" y1="252" x2="355" y2="252" stroke="var(--diag-muted)" stroke-width="2" />
+    <line x1="500" y1="252" x2="515" y2="252" stroke="var(--diag-muted)" stroke-width="2" />
+
+    <!-- MEMORIA CENTRALE (RAM) -->
+    <rect x="515" y="18" width="285" height="225" rx="14" fill="var(--diag-surface)" stroke="var(--diag-green)" stroke-width="2" />
+    <text x="657" y="44" text-anchor="middle" fill="var(--diag-green)" font-size="14.5" font-weight="800">Memoria Centrale (RAM)</text>
+    <text x="657" y="61" text-anchor="middle" fill="var(--diag-muted)" font-size="10.5">Contiene SIA istruzioni SIA dati</text>
+
+    <!-- Celle RAM -->
+    <rect data-el="ram-01" x="535" y="74" width="245" height="34" rx="6" fill="var(--diag-bg)" stroke="var(--diag-border)" stroke-width="1.5" />
+    <text x="548" y="96" fill="var(--diag-accent)" font-size="12" font-family="monospace" font-weight="700">0x01</text>
+    <text x="610" y="96" fill="var(--diag-text)" font-size="12" font-family="monospace" font-weight="700">ADD [0x0A]</text>
+    <text x="768" y="96" text-anchor="end" fill="var(--diag-muted)" font-size="10">Istruzione</text>
+
+    <rect x="535" y="114" width="245" height="34" rx="6" fill="var(--diag-bg)" stroke="var(--diag-border)" stroke-width="1.2" />
+    <text x="548" y="136" fill="var(--diag-accent)" font-size="12" font-family="monospace" font-weight="700">0x02</text>
+    <text x="610" y="136" fill="var(--diag-muted)" font-size="12" font-family="monospace">STORE [0x0B]</text>
+    <text x="768" y="136" text-anchor="end" fill="var(--diag-muted)" font-size="10">Prossima</text>
+
+    <rect data-el="ram-0a" x="535" y="156" width="245" height="34" rx="6" fill="var(--diag-bg)" stroke="var(--diag-border)" stroke-width="1.5" />
+    <text x="548" y="178" fill="var(--diag-amber)" font-size="12" font-family="monospace" font-weight="700">0x0A</text>
+    <text x="610" y="178" fill="var(--diag-text)" font-size="12" font-family="monospace" font-weight="700">Dato = 5</text>
+    <text x="768" y="178" text-anchor="end" fill="var(--diag-muted)" font-size="10">Operando</text>
+
+    <rect x="535" y="196" width="245" height="34" rx="6" fill="var(--diag-bg)" stroke="var(--diag-border)" stroke-width="1.2" />
+    <text x="548" y="218" fill="var(--diag-amber)" font-size="12" font-family="monospace" font-weight="700">0x0B</text>
+    <text x="610" y="218" fill="var(--diag-muted)" font-size="12" font-family="monospace">Dato = 0</text>
+    <text x="768" y="218" text-anchor="end" fill="var(--diag-muted)" font-size="10">Libera</text>
+
+    <!-- Periferiche I/O -->
+    <rect x="515" y="260" width="285" height="73" rx="12" fill="var(--diag-surface)" stroke="var(--diag-purple)" stroke-width="1.6" />
+    <text x="657" y="287" text-anchor="middle" fill="var(--diag-purple)" font-size="13.5" font-weight="700">Periferiche (Input / Output)</text>
+    <text x="657" y="309" text-anchor="middle" fill="var(--diag-muted)" font-size="11">Tastiera, Monitor, Dischi (collegate ai Bus)</text>
+  </svg>
+</div>
+
+<style>
+  .vn-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.8rem;
+  }
+  .vn-caption {
+    background: var(--diag-surface);
+    border-left: 4px solid var(--diag-accent);
+    border-radius: 8px;
+    padding: 0.7rem 0.95rem;
+    margin-bottom: 0.85rem;
+    font-size: 0.94rem;
+    line-height: 1.5;
+  }
+  .vn-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  :global(.vn-svg .vn-hl) {
+    stroke: var(--diag-amber) !important;
+    stroke-width: 3 !important;
+    fill: var(--diag-amber-soft) !important;
+  }
+  :global(.vn-svg .vn-hl-green) {
+    stroke: var(--diag-green) !important;
+    stroke-width: 3 !important;
+    fill: var(--diag-green-soft) !important;
+  }
+</style>
+
+<script>
+  document.querySelectorAll('[data-widget="von-neumann"]').forEach((root) => {
+    const captionEl = root.querySelector('[data-role="caption"]') as HTMLElement;
+    const phaseBtns = Array.from(root.querySelectorAll('[data-phase]')) as HTMLButtonElement[];
+    const allEls = Array.from(root.querySelectorAll('[data-el]'));
+
+    const txtCu = root.querySelector('[data-txt="cu"]') as SVGTextElement;
+    const txtPc = root.querySelector('[data-txt="pc"]') as SVGTextElement;
+    const txtIr = root.querySelector('[data-txt="ir"]') as SVGTextElement;
+    const txtAlu = root.querySelector('[data-txt="alu"]') as SVGTextElement;
+    const txtAcc = root.querySelector('[data-txt="acc"]') as SVGTextElement;
+
+    const states = [
+      {
+        caption: '<strong>Stato iniziale:</strong> L\'Accumulatore contiene già <code>10</code>. Il Program Counter (PC) punta all\'indirizzo <code>0x01</code> in RAM, dove si trova l\'istruzione <code>ADD [0x0A]</code>.',
+        cu: 'Pronta a iniziare il ciclo macchina',
+        pc: '0x01',
+        ir: '—',
+        alu: 'In attesa di comandi dalla CU',
+        acc: '10',
+        hl: ['pc'],
+        hlGreen: []
+      },
+      {
+        caption: '<strong>1. FETCH (Prelievo):</strong> La CU invia l\'indirizzo <code>0x01</code> sul <em>Bus Indirizzi</em> e il comando "Leggi" sul <em>Bus Controllo</em>. L\'istruzione <code>ADD [0x0A]</code> viaggia sul <em>Bus Dati</em> ed entra nell\'<strong>IR</strong>. Il <strong>PC</strong> si incrementa subito a <code>0x02</code>!',
+        cu: 'Preleva istruzione da RAM[0x01]',
+        pc: '0x02 (+1)',
+        ir: 'ADD [0x0A]',
+        alu: 'In attesa...',
+        acc: '10',
+        hl: ['pc', 'ir', 'bus-addr', 'bus-data', 'bus-ctrl', 'ram-01'],
+        hlGreen: []
+      },
+      {
+        caption: '<strong>2. DECODE (Decodifica):</strong> La <strong>CU</strong> analizza l\'istruzione nell\'<strong>IR</strong> (<code>ADD [0x0A]</code>) e capisce che deve leggere il dato alla cella <code>0x0A</code> e attivare l\'ALU per eseguire una somma.',
+        cu: 'Decodifica: SOMMA con RAM[0x0A]',
+        pc: '0x02',
+        ir: 'ADD [0x0A]',
+        alu: 'Preparazione circuito sommatore',
+        acc: '10',
+        hl: ['cu', 'ir'],
+        hlGreen: []
+      },
+      {
+        caption: '<strong>3. EXECUTE (Esecuzione):</strong> La CU preleva il dato <code>5</code> da <code>RAM[0x0A]</code> tramite i Bus; l\'<strong>ALU</strong> calcola <code>10 + 5 = 15</code> e salva il nuovo risultato nell\'<strong>Accumulatore</strong>! Ora il ciclo riparte da <code>PC = 0x02</code>.',
+        cu: 'Comanda lettura dato e somma ALU',
+        pc: '0x02',
+        ir: 'ADD [0x0A]',
+        alu: 'Calcolo eseguito: 10 + 5 = 15!',
+        acc: '15',
+        hl: ['bus-addr', 'bus-data', 'ram-0a'],
+        hlGreen: ['alu', 'acc']
+      }
+    ];
+
+    let phase = 0;
+
+    function render() {
+      const st = states[phase];
+      captionEl.innerHTML = st.caption;
+      txtCu.textContent = st.cu;
+      txtPc.textContent = st.pc;
+      txtIr.textContent = st.ir;
+      txtAlu.textContent = st.alu;
+      txtAcc.textContent = st.acc;
+
+      allEls.forEach((el) => {
+        el.classList.remove('vn-hl', 'vn-hl-green');
+        const id = el.getAttribute('data-el') || '';
+        if (st.hl.includes(id)) el.classList.add('vn-hl');
+        if (st.hlGreen.includes(id)) el.classList.add('vn-hl-green');
+      });
+
+      phaseBtns.forEach((btn) => {
+        btn.classList.toggle('active', Number(btn.dataset.phase) === phase);
+      });
+    }
+
+    phaseBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        phase = Number(btn.dataset.phase);
+        render();
+      });
+    });
+
+    root.querySelector('[data-act="next"]')?.addEventListener('click', () => {
+      phase = (phase + 1) % states.length;
+      render();
+    });
+
+    render();
+  });
+</script>

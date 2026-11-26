@@ -1,0 +1,174 @@
+---
+---
+<div class="widget-lim" data-widget="c2-explorer">
+  <div class="widget-header">
+    <p class="widget-title">Lavagna Interattiva: Numeri Interi con Segno e Complemento a 2 (8 bit)</p>
+    <span class="widget-badge">Range: −128 … +127</span>
+  </div>
+
+  <div class="c2-controls">
+    <label for="c2-slider">Valore intero:</label>
+    <input id="c2-slider" class="c2-slider" type="range" min="-128" max="127" value="-5" />
+    <input class="widget-input c2-num" type="number" min="-128" max="127" value="-5" aria-label="Valore intero" />
+    <button type="button" class="widget-btn" data-v="-5">Es. −5</button>
+    <button type="button" class="widget-btn" data-v="5">+5</button>
+    <button type="button" class="widget-btn" data-v="-1">−1</button>
+    <button type="button" class="widget-btn" data-v="-128">Min (−128)</button>
+    <button type="button" class="widget-btn" data-v="127">Max (+127)</button>
+  </div>
+
+  <div class="c2-bits">
+    {[7,6,5,4,3,2,1,0].map((bitPos) => (
+      <button type="button" class={`c2-bit ${bitPos === 7 ? 'sign-bit' : ''}`} data-pos={bitPos}>
+        <span class="c2-label">{bitPos === 7 ? 'SEGNO (−128)' : `+${Math.pow(2, bitPos)}`}</span>
+        <span class="c2-val">0</span>
+      </button>
+    ))}
+  </div>
+
+  <div class="c2-explain" data-role="explain"></div>
+</div>
+
+<style>
+  .c2-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    margin-bottom: 1rem;
+  }
+  .c2-slider { flex: 1 1 160px; accent-color: var(--diag-accent); cursor: pointer; }
+  .c2-num { width: 84px; font-weight: 700; }
+  .c2-bits {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 0.45rem;
+    margin-bottom: 1rem;
+  }
+  @media (max-width: 640px) {
+    .c2-bits { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .c2-bit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.55rem 0.25rem;
+    border-radius: 10px;
+    border: 2px solid var(--diag-border);
+    background: var(--diag-surface);
+    color: var(--diag-text);
+    cursor: pointer;
+  }
+  .c2-bit.sign-bit {
+    border-color: var(--diag-rose);
+    background: var(--diag-rose-soft);
+  }
+  .c2-bit.on:not(.sign-bit) {
+    border-color: var(--diag-accent);
+    background: var(--diag-accent-soft);
+  }
+  .c2-label { font-size: 0.72rem; font-weight: 700; color: var(--diag-muted); text-align: center; }
+  .c2-bit.sign-bit .c2-label { color: var(--diag-rose); }
+  .c2-val {
+    margin-top: 0.25rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 1.5rem;
+    font-weight: 800;
+  }
+  .c2-explain {
+    background: var(--diag-surface);
+    border: 1px solid var(--diag-border);
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    font-size: 0.94rem;
+    line-height: 1.6;
+  }
+  :global(.c2-mono) {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-weight: 700;
+    padding: 0.1rem 0.35rem;
+    border-radius: 5px;
+    background: var(--diag-bg);
+    border: 1px solid var(--diag-border);
+  }
+</style>
+
+<script>
+  document.querySelectorAll('[data-widget="c2-explorer"]').forEach((root) => {
+    const slider = root.querySelector('.c2-slider') as HTMLInputElement;
+    const numInput = root.querySelector('.c2-num') as HTMLInputElement;
+    const bitBtns = Array.from(root.querySelectorAll('.c2-bit')) as HTMLButtonElement[];
+    const explainEl = root.querySelector('[data-role="explain"]') as HTMLElement;
+
+    let val = -5;
+
+    function toByte(n: number): number {
+      return n < 0 ? 256 + n : n;
+    }
+
+    function fromByte(b: number): number {
+      return b >= 128 ? b - 256 : b;
+    }
+
+    function render() {
+      val = Math.max(-128, Math.min(127, Math.floor(val)));
+      slider.value = String(val);
+      numInput.value = String(val);
+
+      const byte = toByte(val);
+      const bin = byte.toString(2).padStart(8, '0');
+
+      bitBtns.forEach((btn) => {
+        const pos = Number(btn.dataset.pos);
+        const bit = (byte >> pos) & 1;
+        btn.classList.toggle('on', bit === 1);
+        const vEl = btn.querySelector('.c2-val');
+        if (vEl) vEl.textContent = String(bit);
+      });
+
+      if (val >= 0) {
+        explainEl.innerHTML = `
+          <div><strong>Numero positivo (o zero):</strong> il bit di segno è <span class="c2-mono">0</span>.</div>
+          <div>Rappresentazione diretta su 8 bit: <span class="c2-mono" style="color:var(--diag-green)">${bin}</span> = <strong>+${val}</strong>.</div>
+        `;
+      } else if (val === -128) {
+        explainEl.innerHTML = `
+          <div><strong>Limite minimo negativo (−2<sup>7</sup> = −128):</strong> il bit di segno vale <span class="c2-mono">1</span> e tutti gli altri sono a <span class="c2-mono">0</span>.</div>
+          <div>Configurazione in memoria: <span class="c2-mono" style="color:var(--diag-rose)">10000000</span>. Nota che +128 non è rappresentabile su 8 bit con segno!</div>
+        `;
+      } else {
+        const abs = Math.abs(val);
+        const posBin = abs.toString(2).padStart(8, '0');
+        const invBin = posBin.split('').map((c) => (c === '0' ? '1' : '0')).join('');
+        explainEl.innerHTML = `
+          <div><strong>Costruzione del Complemento a 2 per ${val}:</strong></div>
+          <div>1. Valore positivo (+${abs}) su 8 bit: <span class="c2-mono">${posBin}</span></div>
+          <div>2. Inversione di tutti i bit (Complemento a 1): <span class="c2-mono">${invBin}</span></div>
+          <div>3. Somma +1 (Complemento a 2): <span class="c2-mono" style="color:var(--diag-rose)">${bin}</span> (primo bit = <strong>1</strong> → negativo!)</div>
+        `;
+      }
+    }
+
+    slider.addEventListener('input', () => { val = Number(slider.value); render(); });
+    numInput.addEventListener('input', () => {
+      const p = parseInt(numInput.value, 10);
+      if (!Number.isNaN(p)) { val = p; render(); }
+    });
+    bitBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const pos = Number(btn.dataset.pos);
+        const byte = toByte(val) ^ (1 << pos);
+        val = fromByte(byte);
+        render();
+      });
+    });
+    root.querySelectorAll('[data-v]').forEach((b) => {
+      b.addEventListener('click', () => {
+        val = Number((b as HTMLElement).dataset.v);
+        render();
+      });
+    });
+
+    render();
+  });
+</script>

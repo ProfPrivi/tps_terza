@@ -1,0 +1,234 @@
+---
+---
+<div class="widget-lim" data-widget="bin-dec">
+  <div class="widget-header">
+    <p class="widget-title">Lavagna Interattiva: Sistema Binario e Divisioni Successive</p>
+    <span class="widget-badge">Interattivo · 8 bit</span>
+  </div>
+
+  <div class="bd-controls">
+    <label for="bd-dec-input">Numero decimale (0–255):</label>
+    <input id="bd-dec-input" class="widget-input bd-input" type="number" min="0" max="255" value="35" />
+    <button type="button" class="widget-btn" data-preset="9">Es. 9</button>
+    <button type="button" class="widget-btn" data-preset="26">Es. 26</button>
+    <button type="button" class="widget-btn" data-preset="35">Es. 35</button>
+    <button type="button" class="widget-btn" data-preset="255">Max (255)</button>
+    <button type="button" class="widget-btn" data-preset="0">Azzera</button>
+  </div>
+
+  <p class="bd-hint">Clicca sui singoli bit per accenderli (1) o spegnerli (0) e osserva il peso posizionale:</p>
+
+  <div class="bd-bits" role="group" aria-label="Bit da 2^7 a 2^0">
+    {[7,6,5,4,3,2,1,0].map((exp) => (
+      <button type="button" class="bd-bit-card" data-exp={exp}>
+        <span class="bd-exp">2<sup>{exp}</sup></span>
+        <span class="bd-weight">{Math.pow(2, exp)}</span>
+        <span class="bd-val">0</span>
+      </button>
+    ))}
+  </div>
+
+  <div class="bd-panels">
+    <div class="bd-panel">
+      <div class="bd-panel-title">Binario → Decimale (Somma posizionale)</div>
+      <div class="bd-formula" data-role="formula"></div>
+      <div class="bd-result" data-role="result"></div>
+    </div>
+
+    <div class="bd-panel">
+      <div class="bd-panel-title">Decimale → Binario (Divisioni successive per 2)</div>
+      <div class="bd-steps" data-role="steps"></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .bd-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+  }
+  .bd-input { width: 92px; font-weight: 700; }
+  .bd-hint {
+    margin: 0 0 0.6rem !important;
+    font-size: 0.9rem;
+    color: var(--diag-muted);
+  }
+  .bd-bits {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 0.45rem;
+    margin-bottom: 1.1rem;
+  }
+  @media (max-width: 640px) {
+    .bd-bits { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .bd-bit-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.55rem 0.25rem;
+    border-radius: 10px;
+    border: 2px solid var(--diag-border);
+    background: var(--diag-surface);
+    color: var(--diag-text);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .bd-bit-card:hover { border-color: var(--diag-accent); transform: translateY(-1px); }
+  .bd-bit-card.on {
+    background: var(--diag-accent-soft);
+    border-color: var(--diag-accent);
+  }
+  .bd-exp { font-size: 0.78rem; color: var(--diag-muted); }
+  .bd-weight { font-size: 0.85rem; font-weight: 700; color: var(--diag-amber); }
+  .bd-val {
+    margin-top: 0.25rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  .bd-bit-card.on .bd-val { color: var(--diag-accent); }
+  .bd-panels {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 0.9rem;
+  }
+  .bd-panel {
+    background: var(--diag-surface);
+    border: 1px solid var(--diag-border);
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+  }
+  .bd-panel-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--diag-accent);
+    margin-bottom: 0.55rem;
+  }
+  .bd-formula {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.92rem;
+    color: var(--diag-text);
+    line-height: 1.5;
+    word-break: break-word;
+  }
+  .bd-result {
+    margin-top: 0.65rem;
+    padding-top: 0.55rem;
+    border-top: 1px dashed var(--diag-border);
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--diag-green);
+  }
+  .bd-steps {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: var(--diag-text);
+  }
+  :global(.bd-step-row) {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--diag-border);
+    padding: 0.15rem 0;
+  }
+  :global(.bd-step-rem) {
+    font-weight: 800;
+    color: var(--diag-amber);
+  }
+  :global(.bd-step-note) {
+    margin-top: 0.45rem;
+    font-family: inherit;
+    font-size: 0.82rem;
+    color: var(--diag-muted);
+  }
+</style>
+
+<script>
+  document.querySelectorAll('[data-widget="bin-dec"]').forEach((root) => {
+    const input = root.querySelector('.bd-input') as HTMLInputElement;
+    const bitBtns = Array.from(root.querySelectorAll('.bd-bit-card')) as HTMLButtonElement[];
+    const formulaEl = root.querySelector('[data-role="formula"]') as HTMLElement;
+    const resultEl = root.querySelector('[data-role="result"]') as HTMLElement;
+    const stepsEl = root.querySelector('[data-role="steps"]') as HTMLElement;
+
+    let value = 35;
+
+    function render() {
+      value = Math.max(0, Math.min(255, Math.floor(value || 0)));
+      input.value = String(value);
+
+      const activeTerms: string[] = [];
+      const activeWeights: number[] = [];
+
+      bitBtns.forEach((btn) => {
+        const exp = Number(btn.dataset.exp);
+        const bit = (value >> exp) & 1;
+        btn.classList.toggle('on', bit === 1);
+        const valEl = btn.querySelector('.bd-val');
+        if (valEl) valEl.textContent = String(bit);
+        if (bit === 1) {
+          activeTerms.push(`1×2^${exp}`);
+          activeWeights.push(Math.pow(2, exp));
+        }
+      });
+
+      const binStr = value.toString(2);
+      const binPadded = binStr.padStart(8, '0');
+
+      if (activeWeights.length === 0) {
+        formulaEl.textContent = 'Tutti i bit sono a 0 → somma = 0';
+      } else {
+        formulaEl.innerHTML = `${activeTerms.join(' + ')}<br/>= ${activeWeights.join(' + ')} = <strong>${value}</strong>`;
+      }
+      resultEl.innerHTML = `${binPadded}<sub>2</sub> (ovvero ${binStr}<sub>2</sub>) = ${value}<sub>10</sub>`;
+
+      // Divisioni successive
+      if (value === 0) {
+        stepsEl.innerHTML = `<div class="bd-step-row"><span>0 : 2 = 0</span><span class="bd-step-rem">Resto 0</span></div>`;
+      } else {
+        let q = value;
+        const rows: string[] = [];
+        while (q > 0) {
+          const nextQ = Math.floor(q / 2);
+          const rem = q % 2;
+          rows.push(`<div class="bd-step-row"><span>${q} : 2 = ${nextQ}</span><span class="bd-step-rem">Resto ${rem}</span></div>`);
+          q = nextQ;
+        }
+        rows.push(`<div class="bd-step-note">↑ Leggendo i resti dal basso verso l'alto: <strong>${binStr}<sub>2</sub></strong></div>`);
+        stepsEl.innerHTML = rows.join('');
+      }
+    }
+
+    bitBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const exp = Number(btn.dataset.exp);
+        value = value ^ (1 << exp);
+        render();
+      });
+    });
+
+    input.addEventListener('input', () => {
+      const parsed = parseInt(input.value, 10);
+      if (!Number.isNaN(parsed)) {
+        value = Math.max(0, Math.min(255, parsed));
+        render();
+      }
+    });
+
+    root.querySelectorAll('[data-preset]').forEach((b) => {
+      b.addEventListener('click', () => {
+        value = Number((b as HTMLElement).dataset.preset);
+        render();
+      });
+    });
+
+    render();
+  });
+</script>

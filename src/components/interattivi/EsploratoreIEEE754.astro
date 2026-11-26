@@ -1,0 +1,207 @@
+---
+---
+<div class="widget-lim" data-widget="ieee754">
+  <div class="widget-header">
+    <p class="widget-title">Lavagna Interattiva: Standard IEEE 754 (Singola Precisione — 32 bit)</p>
+    <span class="widget-badge">1 Segno · 8 Esponente · 23 Mantissa</span>
+  </div>
+
+  <div class="ie-controls">
+    <span class="ie-lbl">Esempi pronti:</span>
+    <button type="button" class="widget-btn" data-bits="10111111010000000000000000000000">−0,75 (esempio lezione)</button>
+    <button type="button" class="widget-btn" data-bits="01000000101010000000000000000000">+5,25</button>
+    <button type="button" class="widget-btn" data-bits="11000001010010000000000000000000">−12,5</button>
+    <button type="button" class="widget-btn" data-bits="00000000000000000000000000000000">+0</button>
+    <button type="button" class="widget-btn" data-bits="01111111100000000000000000000000">+∞</button>
+    <button type="button" class="widget-btn" data-bits="01111111110000000000000000000000">NaN</button>
+  </div>
+
+  <p class="ie-hint">Clicca su qualsiasi bit dei 32 per modificarlo in diretta e osservare come cambia il numero:</p>
+
+  <div class="ie-groups">
+    <div class="ie-group sign">
+      <div class="ie-g-title">Segno (1 bit)</div>
+      <div class="ie-bit-row" data-group="sign"></div>
+    </div>
+    <div class="ie-group exp">
+      <div class="ie-g-title">Esponente polarizzato (8 bit · Bias 127)</div>
+      <div class="ie-bit-row" data-group="exp"></div>
+    </div>
+    <div class="ie-group mant">
+      <div class="ie-g-title">Mantissa (23 bit · +1 nascosto)</div>
+      <div class="ie-bit-row" data-group="mant"></div>
+    </div>
+  </div>
+
+  <div class="ie-breakdown" data-role="breakdown"></div>
+</div>
+
+<style>
+  .ie-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.75rem;
+  }
+  .ie-lbl { font-size: 0.88rem; font-weight: 700; color: var(--diag-muted); }
+  .ie-hint { margin: 0 0 0.75rem !important; font-size: 0.88rem; color: var(--diag-muted); }
+  .ie-groups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-bottom: 1rem;
+  }
+  .ie-group {
+    background: var(--diag-surface);
+    border: 1.5px solid var(--diag-border);
+    border-radius: 10px;
+    padding: 0.55rem 0.65rem;
+  }
+  .ie-group.sign { border-color: var(--diag-rose); }
+  .ie-group.exp { border-color: var(--diag-amber); }
+  .ie-group.mant { border-color: var(--diag-green); flex: 1 1 320px; }
+  .ie-g-title {
+    font-size: 0.76rem;
+    font-weight: 700;
+    margin-bottom: 0.45rem;
+  }
+  .ie-group.sign .ie-g-title { color: var(--diag-rose); }
+  .ie-group.exp .ie-g-title { color: var(--diag-amber); }
+  .ie-group.mant .ie-g-title { color: var(--diag-green); }
+  .ie-bit-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+  :global(.ie-bit) {
+    width: 24px;
+    height: 30px;
+    border-radius: 5px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-bg);
+    color: var(--diag-text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.92rem;
+    font-weight: 800;
+    cursor: pointer;
+    padding: 0;
+  }
+  :global(.ie-bit.on.t-sign) { background: var(--diag-rose); color: #fff; border-color: var(--diag-rose); }
+  :global(.ie-bit.on.t-exp) { background: var(--diag-amber); color: #1b1102; border-color: var(--diag-amber); }
+  :global(.ie-bit.on.t-mant) { background: var(--diag-green); color: #052015; border-color: var(--diag-green); }
+
+  .ie-breakdown {
+    background: var(--diag-surface);
+    border: 1px solid var(--diag-border);
+    border-radius: 10px;
+    padding: 0.9rem 1rem;
+    font-size: 0.93rem;
+    line-height: 1.65;
+  }
+  :global(.ie-final) {
+    margin-top: 0.55rem;
+    padding-top: 0.55rem;
+    border-top: 1px dashed var(--diag-border);
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--diag-accent);
+  }
+</style>
+
+<script>
+  document.querySelectorAll('[data-widget="ieee754"]').forEach((root) => {
+    const signRow = root.querySelector('[data-group="sign"]') as HTMLElement;
+    const expRow = root.querySelector('[data-group="exp"]') as HTMLElement;
+    const mantRow = root.querySelector('[data-group="mant"]') as HTMLElement;
+    const breakdownEl = root.querySelector('[data-role="breakdown"]') as HTMLElement;
+
+    // Default: -0.75 = 1 01111110 10000000000000000000000
+    let bits = '10111111010000000000000000000000'.split('').map(Number);
+
+    function createButtons() {
+      signRow.innerHTML = '';
+      expRow.innerHTML = '';
+      mantRow.innerHTML = '';
+      bits.forEach((b, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const kind = idx === 0 ? 't-sign' : idx <= 8 ? 't-exp' : 't-mant';
+        btn.className = `ie-bit ${kind} ${b ? 'on' : ''}`;
+        btn.textContent = String(b);
+        btn.addEventListener('click', () => {
+          bits[idx] = bits[idx] ? 0 : 1;
+          render();
+        });
+        if (idx === 0) signRow.appendChild(btn);
+        else if (idx <= 8) expRow.appendChild(btn);
+        else mantRow.appendChild(btn);
+      });
+    }
+
+    function render() {
+      createButtons();
+      const s = bits[0];
+      const expBits = bits.slice(1, 9).join('');
+      const mantBits = bits.slice(9).join('');
+      const E = parseInt(expBits, 2);
+
+      let frac = 0;
+      for (let i = 0; i < 23; i++) {
+        if (bits[9 + i] === 1) frac += Math.pow(2, -(i + 1));
+      }
+
+      const signStr = s === 0 ? '+' : '−';
+
+      if (E === 255) {
+        if (frac === 0) {
+          breakdownEl.innerHTML = `
+            <div><strong>Caso speciale rilevato:</strong> Esponente tutto a 1 (<code>11111111</code>) e Mantissa tutta a 0.</div>
+            <div class="ie-final">Valore rappresentato: ${signStr}∞ (${s === 0 ? 'Più' : 'Meno'} Infinito)</div>
+          `;
+        } else {
+          breakdownEl.innerHTML = `
+            <div><strong>Caso speciale rilevato:</strong> Esponente tutto a 1 (<code>11111111</code>) e Mantissa diversa da 0.</div>
+            <div class="ie-final" style="color:var(--diag-rose)">Valore rappresentato: NaN (Not a Number — risultato non valido)</div>
+          `;
+        }
+        return;
+      }
+
+      if (E === 0 && frac === 0) {
+        breakdownEl.innerHTML = `
+          <div><strong>Caso speciale rilevato:</strong> Esponente tutto a 0 e Mantissa tutta a 0.</div>
+          <div class="ie-final">Valore rappresentato: ${signStr}0</div>
+        `;
+        return;
+      }
+
+      const isDenorm = E === 0;
+      const realExp = isDenorm ? -126 : E - 127;
+      const mantVal = isDenorm ? frac : 1 + frac;
+      const finalVal = (s === 0 ? 1 : -1) * mantVal * Math.pow(2, realExp);
+
+      const trimMant = mantBits.replace(/0+$/, '') || '0';
+      const leadBit = isDenorm ? '0' : '1';
+
+      breakdownEl.innerHTML = `
+        <div><strong>1. Segno:</strong> bit = <code>${s}</code> → numero <strong>${s === 0 ? 'positivo (+)' : 'negativo (−)'}</strong></div>
+        <div><strong>2. Esponente:</strong> <code>${expBits}</code>₂ = ${E}₁₀ → ${isDenorm ? 'numero denormalizzato (esponente −126)' : `tolgo Bias 127: ${E} − 127 = <strong>${realExp}</strong>`}</div>
+        <div><strong>3. Mantissa con bit nascosto:</strong> <code>${leadBit},${trimMant}</code>₂ = ${mantVal.toPrecision(7).replace(/\.?0+$/, '')}₁₀</div>
+        <div class="ie-final">Formula: (−1)<sup>${s}</sup> × ${mantVal.toPrecision(7).replace(/\.?0+$/, '')} × 2<sup>${realExp}</sup> = ${Number(finalVal.toPrecision(7)).toString().replace('.', ',')}</div>
+      `;
+    }
+
+    root.querySelectorAll('[data-bits]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const str = (b as HTMLElement).dataset.bits || '';
+        if (str.length === 32) {
+          bits = str.split('').map(Number);
+          render();
+        }
+      });
+    });
+
+    render();
+  });
+</script>

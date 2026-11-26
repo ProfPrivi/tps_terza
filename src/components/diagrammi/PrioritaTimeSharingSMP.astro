@@ -1,0 +1,84 @@
+---
+---
+<figure class="diagramma-box">
+  <svg viewBox="0 0 820 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Alternanza in Time Sharing con Round Robin e architettura multiprocessore simmetrica SMP">
+    <!-- Sezione 1: Time Sharing / Round Robin -->
+    <text x="20" y="24" fill="var(--diag-accent)" font-size="13" font-weight="700">1. TIME SHARING (ROUND ROBIN): EQUITÀ TRAMITE TIME SLICE (QUANTUM)</text>
+
+    <rect x="20" y="38" width="780" height="128" rx="12" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="1.5" />
+    <text x="40" y="62" fill="var(--diag-muted)" font-size="11.5">Ogni processo riceve la CPU per un intervallo fisso (Time Slice); allo scadere del timer torna in fondo alla coda:</text>
+
+    <!-- Timeline Round Robin -->
+    <g font-size="12" font-weight="700" text-anchor="middle">
+      <rect x="40" y="76" width="112" height="40" rx="6" fill="var(--diag-accent)" />
+      <text x="96" y="101" fill="var(--diag-bg)">P1 (Slice 1)</text>
+
+      <rect x="158" y="76" width="112" height="40" rx="6" fill="var(--diag-green)" />
+      <text x="214" y="101" fill="#062217">P2 (Slice 1)</text>
+
+      <rect x="276" y="76" width="112" height="40" rx="6" fill="var(--diag-amber)" />
+      <text x="332" y="101" fill="#2b1702">P3 (Slice 1)</text>
+
+      <rect x="394" y="76" width="112" height="40" rx="6" fill="var(--diag-accent)" />
+      <text x="450" y="101" fill="var(--diag-bg)">P1 (Slice 2)</text>
+
+      <rect x="512" y="76" width="112" height="40" rx="6" fill="var(--diag-green)" />
+      <text x="568" y="101" fill="#062217">P2 (Slice 2)</text>
+
+      <rect x="630" y="76" width="112" height="40" rx="6" fill="var(--diag-amber)" />
+      <text x="686" y="101" fill="#2b1702">P3 (Slice 2)</text>
+    </g>
+
+    <!-- Linee timer -->
+    <g stroke="var(--diag-rose)" stroke-width="1.6" stroke-dasharray="3 3">
+      <line x1="155" y1="72" x2="155" y2="128" />
+      <line x1="273" y1="72" x2="273" y2="128" />
+      <line x1="391" y1="72" x2="391" y2="128" />
+      <line x1="509" y1="72" x2="509" y2="128" />
+      <line x1="627" y1="72" x2="627" y2="128" />
+    </g>
+    <text x="410" y="149" text-anchor="middle" fill="var(--diag-rose)" font-size="11.5" font-weight="600">↑ Interruzioni del Timer (scadenza del Quantum): nessun processo CPU-bound può monopolizzare la CPU</text>
+
+    <!-- Sezione 2: Confronto CPU singola vs SMP -->
+    <text x="20" y="194" fill="var(--diag-accent)" font-size="13" font-weight="700">2. ARCHITETTURA SMP (SYMMETRIC MULTI PROCESSOR): PARALLELISMO REALE</text>
+
+    <!-- Box CPU bound vs IO bound -->
+    <rect x="20" y="208" width="335" height="118" rx="12" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="1.5" />
+    <text x="38" y="232" fill="var(--diag-text)" font-size="13" font-weight="700">Profili dei Programmi</text>
+    <text x="38" y="256" fill="var(--diag-rose)" font-size="11.5" font-weight="700">CPU-bound:</text>
+    <rect x="122" y="244" width="150" height="16" rx="3" fill="var(--diag-rose)" />
+    <rect x="275" y="244" width="22" height="16" rx="3" fill="var(--diag-amber)" />
+    <text x="38" y="274" fill="var(--diag-muted)" font-size="10.5">Lunghi calcoli continui, pochissimo I/O</text>
+
+    <text x="38" y="298" fill="var(--diag-green)" font-size="11.5" font-weight="700">I/O-bound:</text>
+    <rect x="122" y="286" width="24" height="16" rx="3" fill="var(--diag-green)" />
+    <rect x="150" y="286" width="50" height="16" rx="3" fill="var(--diag-amber)" />
+    <rect x="204" y="286" width="24" height="16" rx="3" fill="var(--diag-green)" />
+    <rect x="232" y="286" width="65" height="16" rx="3" fill="var(--diag-amber)" />
+    <text x="38" y="316" fill="var(--diag-muted)" font-size="10.5">Brevi lampi di CPU, tanta attesa utente/dischi</text>
+
+    <!-- Box SMP -->
+    <rect x="375" y="208" width="425" height="118" rx="12" fill="var(--diag-surface)" stroke="var(--diag-accent)" stroke-width="1.6" />
+    <rect x="398" y="222" width="84" height="36" rx="7" fill="var(--diag-accent-soft)" stroke="var(--diag-accent)" stroke-width="1.6" />
+    <text x="440" y="245" text-anchor="middle" fill="var(--diag-accent)" font-size="12.5" font-weight="700">CPU 1</text>
+
+    <rect x="498" y="222" width="84" height="36" rx="7" fill="var(--diag-accent-soft)" stroke="var(--diag-accent)" stroke-width="1.6" />
+    <text x="540" y="245" text-anchor="middle" fill="var(--diag-accent)" font-size="12.5" font-weight="700">CPU 2</text>
+
+    <rect x="598" y="222" width="84" height="36" rx="7" fill="var(--diag-accent-soft)" stroke="var(--diag-accent)" stroke-width="1.6" />
+    <text x="640" y="245" text-anchor="middle" fill="var(--diag-accent)" font-size="12.5" font-weight="700">CPU 3</text>
+
+    <rect x="698" y="222" width="84" height="36" rx="7" fill="var(--diag-accent-soft)" stroke="var(--diag-accent)" stroke-width="1.6" />
+    <text x="740" y="245" text-anchor="middle" fill="var(--diag-accent)" font-size="12.5" font-weight="700">CPU 4</text>
+
+    <!-- Bus condiviso -->
+    <line x1="440" y1="258" x2="440" y2="278" stroke="var(--diag-muted)" stroke-width="2" />
+    <line x1="540" y1="258" x2="540" y2="278" stroke="var(--diag-muted)" stroke-width="2" />
+    <line x1="640" y1="258" x2="640" y2="278" stroke="var(--diag-muted)" stroke-width="2" />
+    <line x1="740" y1="258" x2="740" y2="278" stroke="var(--diag-muted)" stroke-width="2" />
+
+    <rect x="398" y="278" width="384" height="34" rx="7" fill="var(--diag-green-soft)" stroke="var(--diag-green)" stroke-width="1.6" />
+    <text x="590" y="300" text-anchor="middle" fill="var(--diag-green)" font-size="12.5" font-weight="700">Memoria Centrale (RAM) Condivisa · Tutti i Core alla pari</text>
+  </svg>
+  <figcaption class="diagramma-didascalia">Suddivisione equa del tempo CPU nel Time Sharing (Round Robin), confronto tra processi CPU-bound/I/O-bound e architettura SMP.</figcaption>
+</figure>

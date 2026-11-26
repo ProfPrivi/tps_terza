@@ -94,3 +94,168 @@ body.schermo-intero .main-pane {
 body.schermo-intero .sl-container {
   max-width: 95% !important;
 }
+
+/* =========================================
+   VARIABILI E STILI PER DIAGRAMMI SVG E WIDGET LIM
+   ========================================= */
+:root,
+:root[data-theme='dark'] {
+  --diag-bg: #0c1d2c;
+  --diag-surface: #132a3e;
+  --diag-surface-2: #193650;
+  --diag-border: #2a5375;
+  --diag-text: #eaf4fc;
+  --diag-muted: #9bc0dc;
+  --diag-accent: #56ccf2;
+  --diag-accent-soft: rgba(86, 204, 242, 0.16);
+  --diag-green: #34d399;
+  --diag-green-soft: rgba(52, 211, 153, 0.18);
+  --diag-amber: #fbbf24;
+  --diag-amber-soft: rgba(251, 191, 36, 0.18);
+  --diag-rose: #fb7185;
+  --diag-rose-soft: rgba(251, 113, 133, 0.18);
+  --diag-purple: #b794f4;
+  --diag-purple-soft: rgba(183, 148, 244, 0.18);
+}
+
+:root[data-theme='light'] {
+  --diag-bg: #ffffff;
+  --diag-surface: #eef5fb;
+  --diag-surface-2: #e1eef8;
+  --diag-border: #adcbe3;
+  --diag-text: #0b2235;
+  --diag-muted: #45657f;
+  --diag-accent: #0f5682;
+  --diag-accent-soft: rgba(15, 86, 130, 0.11);
+  --diag-green: #0d7a52;
+  --diag-green-soft: rgba(13, 122, 82, 0.12);
+  --diag-amber: #b45309;
+  --diag-amber-soft: rgba(180, 83, 9, 0.12);
+  --diag-rose: #be123c;
+  --diag-rose-soft: rgba(190, 18, 60, 0.12);
+  --diag-purple: #6d28d9;
+  --diag-purple-soft: rgba(109, 40, 217, 0.12);
+}
+
+.diagramma-box,
+.widget-lim {
+  margin: 1.5rem 0;
+  padding: 1.25rem;
+  border-radius: 14px;
+  background: var(--diag-bg);
+  border: 1px solid var(--diag-border);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+}
+
+.diagramma-box svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 460px;
+  margin: 0 auto;
+}
+
+.diagramma-didascalia {
+  margin-top: 0.75rem;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--diag-muted);
+  font-style: italic;
+}
+
+.widget-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--diag-border);
+}
+
+.widget-title {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--diag-accent);
+  margin: 0 !important;
+}
+
+.widget-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--diag-accent-soft);
+  color: var(--diag-accent);
+  border: 1px solid var(--diag-border);
+}
+
+.widget-btn {
+  appearance: none;
+  cursor: pointer;
+  border: 1px solid var(--diag-border);
+  background: var(--diag-surface);
+  color: var(--diag-text);
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 8px;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.widget-btn:hover {
+  background: var(--diag-surface-2);
+  border-color: var(--diag-accent);
+}
+
+.widget-btn.active,
+.widget-btn.primary {
+  background: var(--diag-accent);
+  color: var(--diag-bg);
+  border-color: var(--diag-accent);
+}
+
+.widget-input {
+  background: var(--diag-surface);
+  color: var(--diag-text);
+  border: 1px solid var(--diag-border);
+  border-radius: 8px;
+  padding: 0.45rem 0.7rem;
+  font-size: 0.95rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.widget-input:focus {
+  outline: 2px solid var(--diag-accent);
+  outline-offset: 1px;
+}
+
+/* --- STAMPA / SALVA IN PDF PULITA (da info_reti_prima) --- */
+@media print {
+  .no-print,
+  header.header,
+  .sidebar-pane,
+  .right-sidebar-container,
+  aside.right-sidebar,
+  #progress-container,
+  .pagination-links,
+  mobile-starlight-toc {
+    display: none !important;
+  }
+  .main-frame {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+  .diagramma-box,
+  .widget-lim {
+    break-inside: avoid;
+    box-shadow: none !important;
+  }
+}

@@ -1,0 +1,68 @@
+---
+---
+<figure class="diagramma-box">
+  <svg viewBox="0 0 820 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Struttura di un linguaggio formale e ciclo Input Elaborazione Output">
+    <defs>
+      <marker id="arr-ipo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diag-accent)" />
+      </marker>
+    </defs>
+
+    <!-- Parte 1: Linguaggio Formale -->
+    <text x="20" y="24" fill="var(--diag-accent)" font-size="13" font-weight="700">1. I PILASTRI DI UN LINGUAGGIO FORMALE (SENZA AMBIGUITÀ)</text>
+
+    <rect x="20" y="40" width="180" height="82" rx="10" fill="var(--diag-surface)" stroke="var(--diag-accent)" stroke-width="1.8" />
+    <text x="110" y="65" text-anchor="middle" fill="var(--diag-accent)" font-size="14" font-weight="700">Alfabeto</text>
+    <text x="110" y="84" text-anchor="middle" fill="var(--diag-text)" font-size="11.5">Insieme finito di simboli</text>
+    <text x="110" y="103" text-anchor="middle" fill="var(--diag-muted)" font-size="11" font-family="monospace">0..9, +, -, ×, :, =</text>
+
+    <line x1="200" y1="81" x2="226" y2="81" stroke="var(--diag-accent)" stroke-width="2" marker-end="url(#arr-ipo)" />
+
+    <rect x="230" y="40" width="175" height="82" rx="10" fill="var(--diag-surface)" stroke="var(--diag-purple)" stroke-width="1.8" />
+    <text x="317" y="65" text-anchor="middle" fill="var(--diag-purple)" font-size="14" font-weight="700">Stringa</text>
+    <text x="317" y="84" text-anchor="middle" fill="var(--diag-text)" font-size="11.5">Sequenza di simboli</text>
+    <text x="317" y="103" text-anchor="middle" fill="var(--diag-muted)" font-size="11" font-family="monospace">"3 × 4"  |  "× 3 4"</text>
+
+    <line x1="405" y1="81" x2="431" y2="81" stroke="var(--diag-accent)" stroke-width="2" marker-end="url(#arr-ipo)" />
+
+    <rect x="435" y="40" width="175" height="82" rx="10" fill="var(--diag-surface)" stroke="var(--diag-amber)" stroke-width="1.8" />
+    <text x="522" y="65" text-anchor="middle" fill="var(--diag-amber)" font-size="14" font-weight="700">Sintassi</text>
+    <text x="522" y="84" text-anchor="middle" fill="var(--diag-text)" font-size="11.5">Regole di costruzione</text>
+    <text x="522" y="103" text-anchor="middle" fill="var(--diag-muted)" font-size="11">✓ "3 × 4"  ✗ "× 3 4"</text>
+
+    <line x1="610" y1="81" x2="636" y2="81" stroke="var(--diag-accent)" stroke-width="2" marker-end="url(#arr-ipo)" />
+
+    <rect x="640" y="40" width="160" height="82" rx="10" fill="var(--diag-surface)" stroke="var(--diag-green)" stroke-width="1.8" />
+    <text x="720" y="65" text-anchor="middle" fill="var(--diag-green)" font-size="14" font-weight="700">Semantica</text>
+    <text x="720" y="84" text-anchor="middle" fill="var(--diag-text)" font-size="11.5">Significato univoco</text>
+    <text x="720" y="103" text-anchor="middle" fill="var(--diag-muted)" font-size="11">3 × 4 vale 12</text>
+
+    <line x1="20" y1="145" x2="800" y2="145" stroke="var(--diag-border)" stroke-width="1" />
+
+    <!-- Parte 2: Ciclo IPO -->
+    <text x="20" y="172" fill="var(--diag-accent)" font-size="13" font-weight="700">2. IL CICLO FONDAMENTALE DELL'ELABORAZIONE (ESEMPIO BANCOMAT)</text>
+
+    <rect x="30" y="192" width="215" height="96" rx="12" fill="var(--diag-surface)" stroke="var(--diag-accent)" stroke-width="2" />
+    <text x="137" y="218" text-anchor="middle" fill="var(--diag-accent)" font-size="15" font-weight="700">INPUT (Dati)</text>
+    <text x="137" y="240" text-anchor="middle" fill="var(--diag-text)" font-size="12">Elementi grezzi in ingresso</text>
+    <text x="137" y="262" text-anchor="middle" fill="var(--diag-muted)" font-size="11">Carta, PIN digitato,</text>
+    <text x="137" y="277" text-anchor="middle" fill="var(--diag-muted)" font-size="11">importo da prelevare</text>
+
+    <line x1="245" y1="240" x2="296" y2="240" stroke="var(--diag-accent)" stroke-width="2.5" marker-end="url(#arr-ipo)" />
+
+    <rect x="302" y="192" width="216" height="96" rx="12" fill="var(--diag-accent-soft)" stroke="var(--diag-amber)" stroke-width="2" />
+    <text x="410" y="218" text-anchor="middle" fill="var(--diag-amber)" font-size="15" font-weight="700">ELABORAZIONE</text>
+    <text x="410" y="240" text-anchor="middle" fill="var(--diag-text)" font-size="12">Trattamento logico/matematico</text>
+    <text x="410" y="262" text-anchor="middle" fill="var(--diag-muted)" font-size="11">Verifica PIN, controllo</text>
+    <text x="410" y="277" text-anchor="middle" fill="var(--diag-muted)" font-size="11">disponibilità, calcolo saldo</text>
+
+    <line x1="518" y1="240" x2="569" y2="240" stroke="var(--diag-accent)" stroke-width="2.5" marker-end="url(#arr-ipo)" />
+
+    <rect x="575" y="192" width="215" height="96" rx="12" fill="var(--diag-surface)" stroke="var(--diag-green)" stroke-width="2" />
+    <text x="682" y="218" text-anchor="middle" fill="var(--diag-green)" font-size="15" font-weight="700">OUTPUT (Informazione)</text>
+    <text x="682" y="240" text-anchor="middle" fill="var(--diag-text)" font-size="12">Risultato utile per l'utente</text>
+    <text x="682" y="262" text-anchor="middle" fill="var(--diag-muted)" font-size="11">Erogazione banconote,</text>
+    <text x="682" y="277" text-anchor="middle" fill="var(--diag-muted)" font-size="11">saldo aggiornato, ricevuta</text>
+  </svg>
+  <figcaption class="diagramma-didascalia">Componenti di un linguaggio formale e trasformazione dei dati grezzi in informazione attraverso il ciclo Input → Elaborazione → Output.</figcaption>
+</figure>

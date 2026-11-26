@@ -1,0 +1,73 @@
+---
+---
+<figure class="diagramma-box">
+  <svg viewBox="0 0 820 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Modello della comunicazione a sei elementi e confronto tra interfaccia testuale CLI e grafica GUI">
+    <defs>
+      <marker id="arr-com" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diag-accent)" />
+      </marker>
+    </defs>
+
+    <!-- Parte 1: I 6 elementi della comunicazione -->
+    <text x="20" y="24" fill="var(--diag-accent)" font-size="13" font-weight="700">1. I 6 ELEMENTI FONDAMENTALI DELLA COMUNICAZIONE</text>
+
+    <!-- Contesto (riquadro esterno) -->
+    <rect x="20" y="38" width="780" height="124" rx="12" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="1.5" stroke-dasharray="6 4" />
+    <text x="410" y="57" text-anchor="middle" fill="var(--diag-amber)" font-size="12" font-weight="700">CONTESTO (situazione, argomento e circostanze condivise)</text>
+
+    <rect x="44" y="74" width="150" height="68" rx="10" fill="var(--diag-bg)" stroke="var(--diag-accent)" stroke-width="2" />
+    <text x="119" y="103" text-anchor="middle" fill="var(--diag-text)" font-size="14" font-weight="700">Mittente</text>
+    <text x="119" y="123" text-anchor="middle" fill="var(--diag-muted)" font-size="11">Invia il messaggio</text>
+
+    <rect x="255" y="70" width="310" height="76" rx="10" fill="var(--diag-accent-soft)" stroke="var(--diag-accent)" stroke-width="1.8" />
+    <text x="410" y="92" text-anchor="middle" fill="var(--diag-accent)" font-size="14" font-weight="700">Messaggio</text>
+    <text x="410" y="112" text-anchor="middle" fill="var(--diag-text)" font-size="11.5">Codice comune (lingua / protocollo)</text>
+    <text x="410" y="131" text-anchor="middle" fill="var(--diag-muted)" font-size="11.5">Contatto / Canale (voce, schermo, rete)</text>
+
+    <line x1="194" y1="108" x2="250" y2="108" stroke="var(--diag-accent)" stroke-width="2" marker-end="url(#arr-com)" />
+    <line x1="565" y1="108" x2="621" y2="108" stroke="var(--diag-accent)" stroke-width="2" marker-end="url(#arr-com)" />
+
+    <rect x="626" y="74" width="150" height="68" rx="10" fill="var(--diag-bg)" stroke="var(--diag-green)" stroke-width="2" />
+    <text x="701" y="103" text-anchor="middle" fill="var(--diag-text)" font-size="14" font-weight="700">Destinatario</text>
+    <text x="701" y="123" text-anchor="middle" fill="var(--diag-muted)" font-size="11">Riceve e interpreta</text>
+
+    <!-- Parte 2: CLI vs GUI -->
+    <text x="20" y="192" fill="var(--diag-accent)" font-size="13" font-weight="700">2. INTERAZIONE UOMO-MACCHINA: TESTUALE (CLI) VS GRAFICA (GUI)</text>
+
+    <!-- Finestra CLI -->
+    <rect x="20" y="206" width="375" height="130" rx="10" fill="#0b1219" stroke="var(--diag-border)" stroke-width="1.8" />
+    <rect x="20" y="206" width="375" height="24" rx="10" fill="#182735" />
+    <text x="34" y="222" fill="#9bc0dc" font-size="11" font-weight="700">Interfaccia Testuale (CLI)</text>
+    <text x="34" y="254" fill="#34d399" font-size="12" font-family="monospace">C:\Users\Studente&gt; dir</text>
+    <text x="34" y="274" fill="#d2e4f0" font-size="11.5" font-family="monospace">appunti_tps.pdf   1.2 MB</text>
+    <text x="34" y="294" fill="#34d399" font-size="12" font-family="monospace">C:\Users\Studente&gt; del vecchio.txt_</text>
+    <text x="34" y="322" fill="#9bc0dc" font-size="11">Solo tastiera e comandi testuali precisi</text>
+
+    <!-- Finestra GUI -->
+    <rect x="425" y="206" width="375" height="130" rx="10" fill="var(--diag-surface)" stroke="var(--diag-accent)" stroke-width="1.8" />
+    <rect x="425" y="206" width="375" height="24" rx="10" fill="var(--diag-surface-2)" />
+    <circle cx="442" cy="218" r="4.5" fill="var(--diag-rose)" />
+    <circle cx="456" cy="218" r="4.5" fill="var(--diag-amber)" />
+    <circle cx="470" cy="218" r="4.5" fill="var(--diag-green)" />
+    <text x="488" y="222" fill="var(--diag-text)" font-size="11" font-weight="700">Interfaccia Grafica (GUI)</text>
+
+    <!-- Icone GUI -->
+    <rect x="448" y="244" width="66" height="52" rx="8" fill="var(--diag-bg)" stroke="var(--diag-border)" />
+    <rect x="464" y="254" width="34" height="22" rx="3" fill="var(--diag-amber-soft)" stroke="var(--diag-amber)" />
+    <text x="481" y="290" text-anchor="middle" fill="var(--diag-text)" font-size="10">Documenti</text>
+
+    <rect x="530" y="244" width="66" height="52" rx="8" fill="var(--diag-bg)" stroke="var(--diag-border)" />
+    <circle cx="563" cy="265" r="11" fill="var(--diag-accent-soft)" stroke="var(--diag-accent)" />
+    <text x="563" y="290" text-anchor="middle" fill="var(--diag-text)" font-size="10">Browser</text>
+
+    <rect x="615" y="244" width="165" height="52" rx="8" fill="var(--diag-bg)" stroke="var(--diag-accent)" />
+    <text x="697" y="264" text-anchor="middle" fill="var(--diag-text)" font-size="10.5" font-weight="600">Spostare nel Cestino?</text>
+    <rect x="642" y="272" width="48" height="17" rx="4" fill="var(--diag-accent)" />
+    <text x="666" y="284" text-anchor="middle" fill="var(--diag-bg)" font-size="9.5" font-weight="700">Sì</text>
+    <rect x="702" y="272" width="54" height="17" rx="4" fill="var(--diag-surface-2)" stroke="var(--diag-border)" />
+    <text x="729" y="284" text-anchor="middle" fill="var(--diag-text)" font-size="9.5">Annulla</text>
+
+    <text x="443" y="322" fill="var(--diag-muted)" font-size="11">Finestre, icone, puntatore mouse, touch e suoni</text>
+  </svg>
+  <figcaption class="diagramma-didascalia">I sei elementi essenziali per una comunicazione efficace e il confronto tra interfaccia testuale (CLI) e grafica (GUI).</figcaption>
+</figure>

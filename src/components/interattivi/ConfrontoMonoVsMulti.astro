@@ -1,0 +1,250 @@
+---
+---
+<div class="widget-lim" data-widget="mono-multi">
+  <div class="widget-header">
+    <p class="widget-title">Lavagna Interattiva: Monoprogrammazione vs Multiprogrammazione</p>
+    <span class="widget-badge">Confronto Utilizzo CPU</span>
+  </div>
+
+  <div class="mm-controls">
+    <button type="button" class="widget-btn primary" data-act="step">Passo successivo →</button>
+    <button type="button" class="widget-btn" data-act="all">Mostra tutto</button>
+    <button type="button" class="widget-btn" data-act="reset">Reset</button>
+    <span class="mm-clock" data-role="clock">Istante t = 0 / 12</span>
+  </div>
+
+  <div class="mm-explain" data-role="explain"></div>
+
+  <div class="mm-grid">
+    <div class="mm-box">
+      <div class="mm-box-head">
+        <strong>1. Monoprogrammazione (un programma alla volta)</strong>
+        <span class="mm-stat rose" data-role="stat-mono">CPU attiva: 0%</span>
+      </div>
+      <div class="mm-row-lbl">CPU:</div>
+      <div class="mm-track" data-track="mono-cpu"></div>
+      <div class="mm-row-lbl">I/O:</div>
+      <div class="mm-track" data-track="mono-io"></div>
+    </div>
+
+    <div class="mm-box highlight">
+      <div class="mm-box-head">
+        <strong>2. Multiprogrammazione (P₁ e P₂ insieme in RAM)</strong>
+        <span class="mm-stat green" data-role="stat-multi">CPU attiva: 0%</span>
+      </div>
+      <div class="mm-row-lbl">CPU:</div>
+      <div class="mm-track" data-track="multi-cpu"></div>
+      <div class="mm-row-lbl">I/O (DMA):</div>
+      <div class="mm-track" data-track="multi-io"></div>
+    </div>
+  </div>
+
+  <div class="mm-legend">
+    <span><i class="mm-dot p1"></i> P₁ su CPU</span>
+    <span><i class="mm-dot p2"></i> P₂ su CPU</span>
+    <span><i class="mm-dot idle"></i> CPU Inattiva (spreco)</span>
+    <span><i class="mm-dot io"></i> Operazione I/O su disco</span>
+  </div>
+</div>
+
+<style>
+  .mm-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.8rem;
+  }
+  .mm-clock {
+    margin-left: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-weight: 700;
+    color: var(--diag-accent);
+  }
+  .mm-explain {
+    background: var(--diag-surface);
+    border-left: 4px solid var(--diag-accent);
+    border-radius: 8px;
+    padding: 0.65rem 0.9rem;
+    margin-bottom: 1rem;
+    font-size: 0.93rem;
+  }
+  .mm-grid {
+    display: grid;
+    gap: 0.9rem;
+  }
+  .mm-box {
+    background: var(--diag-surface);
+    border: 1.5px solid var(--diag-border);
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+  }
+  .mm-box.highlight { border-color: var(--diag-green); }
+  .mm-box-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.65rem;
+  }
+  .mm-stat {
+    font-size: 0.85rem;
+    font-weight: 800;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+  }
+  .mm-stat.rose { background: var(--diag-rose-soft); color: var(--diag-rose); }
+  .mm-stat.green { background: var(--diag-green-soft); color: var(--diag-green); }
+  .mm-row-lbl {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--diag-muted);
+    margin: 0.3rem 0 0.2rem;
+  }
+  .mm-track {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 4px;
+  }
+  :global(.mm-cell) {
+    height: 30px;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 800;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-bg);
+    color: var(--diag-muted);
+    transition: all 0.15s ease;
+  }
+  :global(.mm-cell.p1) { background: var(--diag-accent); color: var(--diag-bg); border-color: var(--diag-accent); }
+  :global(.mm-cell.p2) { background: var(--diag-green); color: #052015; border-color: var(--diag-green); }
+  :global(.mm-cell.idle) { background: var(--diag-rose-soft); color: var(--diag-rose); border-color: var(--diag-rose); }
+  :global(.mm-cell.io) { background: var(--diag-amber-soft); color: var(--diag-amber); border-color: var(--diag-amber); }
+  .mm-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 0.85rem;
+    font-size: 0.84rem;
+    color: var(--diag-muted);
+  }
+  .mm-dot {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    margin-right: 0.3rem;
+    vertical-align: middle;
+  }
+  .mm-dot.p1 { background: var(--diag-accent); }
+  .mm-dot.p2 { background: var(--diag-green); }
+  .mm-dot.idle { background: var(--diag-rose); }
+  .mm-dot.io { background: var(--diag-amber); }
+</style>
+
+<script>
+  document.querySelectorAll('[data-widget="mono-multi"]').forEach((root) => {
+    const TOTAL = 12;
+    // P1: 2 CPU, 2 I/O, 2 CPU (6 slot) | P2: 2 CPU, 2 I/O, 2 CPU (6 slot)
+    const monoCpu = ['p1','p1','idle','idle','p1','p1','p2','p2','idle','idle','p2','p2'];
+    const monoIo  = ['','','io1','io1','','','','','io2','io2','',''];
+
+    // In multiprogrammazione: quando P1 fa I/O (t=2,3), gira P2! Quando P2 fa I/O (t=4,5), riparte P1!
+    const multiCpu = ['p1','p1','p2','p2','p1','p1','p2','p2','','','',''];
+    const multiIo  = ['','','io1','io1','io2','io2','','','','','',''];
+
+    const notes = [
+      'Premi "Passo successivo" per vedere come vengono eseguiti P₁ e P₂ nei due sistemi.',
+      't=1: P₁ inizia i propri calcoli sulla CPU in entrambi i sistemi.',
+      't=2: P₁ continua i calcoli sulla CPU.',
+      't=3: P₁ richiede un I/O su disco! In monoprogrammazione la CPU si blocca; in multiprogrammazione il SO passa subito la CPU a P₂!',
+      't=4: Mentre il DMA completa l\'I/O di P₁, in multiprogrammazione P₂ avanza in vero parallelismo.',
+      't=5: P₂ si ferma per il suo I/O, ma l\'I/O di P₁ è finito → P₁ riprende subito la CPU!',
+      't=6: P₁ termina l\'esecuzione in multiprogrammazione (con 2 istanti di anticipo rispetto a prima).',
+      't=7: L\'I/O di P₂ è terminato → P₂ riprende la CPU e corre verso la fine.',
+      't=8: P₂ TERMINA in multiprogrammazione! Entrambi i programmi sono finiti in soli 8 istanti con CPU al 100%!',
+      't=9: In monoprogrammazione P₂ è ancora bloccato in attesa dell\'I/O...',
+      't=10: In monoprogrammazione la CPU continua a sprecare cicli aspettando il disco.',
+      't=11: In monoprogrammazione P₂ riprende finalmente i calcoli finali.',
+      't=12: Solo ora finisce la monoprogrammazione (12 istanti totali, CPU attiva solo al 67% vs 100% negli 8 istanti della multiprogrammazione!).'
+    ];
+
+    const tracks: Record<string, HTMLElement> = {
+      'mono-cpu': root.querySelector('[data-track="mono-cpu"]') as HTMLElement,
+      'mono-io': root.querySelector('[data-track="mono-io"]') as HTMLElement,
+      'multi-cpu': root.querySelector('[data-track="multi-cpu"]') as HTMLElement,
+      'multi-io': root.querySelector('[data-track="multi-io"]') as HTMLElement,
+    };
+    const clockEl = root.querySelector('[data-role="clock"]') as HTMLElement;
+    const explainEl = root.querySelector('[data-role="explain"]') as HTMLElement;
+    const statMono = root.querySelector('[data-role="stat-mono"]') as HTMLElement;
+    const statMulti = root.querySelector('[data-role="stat-multi"]') as HTMLElement;
+
+    let step = 8; // Parte a 8 così sulla pagina è già subito parlante e si può resettare o avanzare
+
+    function labelFor(code: string): string {
+      if (code === 'p1') return 'P₁';
+      if (code === 'p2') return 'P₂';
+      if (code === 'idle') return '—';
+      if (code === 'io1') return 'I/O₁';
+      if (code === 'io2') return 'I/O₂';
+      return '';
+    }
+
+    function clsFor(code: string): string {
+      if (code === 'p1' || code === 'p2' || code === 'idle') return code;
+      if (code === 'io1' || code === 'io2') return 'io';
+      return '';
+    }
+
+    function renderTrack(el: HTMLElement, arr: string[]) {
+      el.innerHTML = '';
+      for (let i = 0; i < TOTAL; i++) {
+        const div = document.createElement('div');
+        const active = i < step;
+        const code = active ? arr[i] : '';
+        div.className = `mm-cell ${clsFor(code)}`;
+        div.textContent = labelFor(code);
+        el.appendChild(div);
+      }
+    }
+
+    function render() {
+      renderTrack(tracks['mono-cpu'], monoCpu);
+      renderTrack(tracks['mono-io'], monoIo);
+      renderTrack(tracks['multi-cpu'], multiCpu);
+      renderTrack(tracks['multi-io'], multiIo);
+
+      clockEl.textContent = `Istante t = ${step} / ${TOTAL}`;
+      explainEl.textContent = notes[step];
+
+      const monoBusy = monoCpu.slice(0, step).filter((x) => x === 'p1' || x === 'p2').length;
+      const monoPct = step === 0 ? 0 : Math.round((monoBusy / step) * 100);
+      statMono.textContent = `CPU attiva: ${monoPct}%`;
+
+      const multiDenom = Math.min(step, 8);
+      const multiBusy = multiCpu.slice(0, multiDenom).filter((x) => x === 'p1' || x === 'p2').length;
+      const multiPct = multiDenom === 0 ? 0 : Math.round((multiBusy / multiDenom) * 100);
+      statMulti.textContent = step >= 8 ? `Finiti in 8 slot · CPU: 100%` : `CPU attiva: ${multiPct}%`;
+    }
+
+    root.querySelector('[data-act="step"]')?.addEventListener('click', () => {
+      step = step < TOTAL ? step + 1 : 0;
+      render();
+    });
+    root.querySelector('[data-act="all"]')?.addEventListener('click', () => {
+      step = TOTAL;
+      render();
+    });
+    root.querySelector('[data-act="reset"]')?.addEventListener('click', () => {
+      step = 0;
+      render();
+    });
+
+    render();
+  });
+</script>
