@@ -1,0 +1,100 @@
+---
+title: "3.6 Algoritmi di schedulazione della CPU"
+description: "Confronto teorico e diagrammi di Gantt degli algoritmi di scheduling: FCFS, SJF/SRTF, Priorità (starvation e aging), Round Robin e Code Multilivello."
+---
+import SimulatoreSchedulingCPU from '/src/components/interattivi/SimulatoreSchedulingCPU.astro';
+
+### Introduzione
+
+Ora che conosciamo i livelli di scheduler e le metriche di valutazione (*Waiting Time*, *Turnaround Time*, *Response Time*), possiamo rispondere alla domanda pratica più importante del Modulo 3: **con quali regole concrete lo scheduler sceglie il prossimo processo dalla Ready Queue?**
+
+Nel corso della storia dei Sistemi Operativi sono stati progettati diversi algoritmi, ciascuno con pregi precisi e difetti caratteristici (come il *convoy effect* o la *starvation*). In questa lezione studieremo i cinque approcci classici — **FCFS**, **SJF/SRTF**, **Priorità**, **Round Robin** e **Code Multilivello** — osservandoli in azione attraverso i **diagrammi di Gantt**.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. FCFS — First-Come, First-Served
+È l'algoritmo più semplice e intuitivo: funziona esattamente come la fila alla cassa del supermercato (coda **FIFO**, *First-In, First-Out*). Il primo processo che arriva nella *Ready Queue* ottiene la CPU e la mantiene fino al termine del suo *CPU burst* (è quindi **non-preemptive**).
+*   **Pregi:** Facilissimo da implementare, nessun processo resta bloccato per sempre.
+*   **Difetto principale — *Convoy Effect* (Effetto convoglio):** Se davanti alla coda arriva un processo lunghissimo *CPU-bound* (es. un carrello pieno fino all'orlo al supermercato), tutti i processi brevi *I/O-bound* dietro di lui (persone con una sola bottiglia d'acqua) restano fermi ad aspettare, facendo schizzare alle stelle il *Waiting Time* medio!
+
+#### 2. SJF (Shortest Job First) e SRTF (Shortest Remaining Time First)
+Per eliminare il *convoy effect*, l'algoritmo **SJF** assegna la CPU al processo pronto che possiede il **CPU burst più breve**.
+*   Esiste in due varianti:
+    *   **SJF non-preemptive:** Una volta avviato, il processo finisce il suo burst anche se nel frattempo arriva un lavoro più breve.
+    *   **SRTF (*Shortest Remaining Time First*, versione preemptive):** Se arriva in coda un processo con tempo rimanente inferiore a quello che resta al processo in esecuzione, il SO interrompe subito quello in corso e dà la CPU al nuovo arrivato.
+*   **Pregio matematico:** È dimostrato che SJF garantisce il **tempo medio di attesa (WT) minimo assoluto**!
+*   **Limite reale:** Nella realtà il Sistema Operativo **non può conoscere in anticipo** l'esatta durata futura di un programma! Deve quindi *stimarla* basandosi sul comportamento passato (media esponenziale dei burst precedenti). Inoltre, processi molto lunghi rischiano di attendere indefinitamente se continuano ad arrivare processi brevissimi.
+
+#### 3. Scheduling a Priorità (*Starvation* e *Aging*)
+A ogni processo viene associato un numero intero che rappresenta la sua **priorità** (attenzione: per convenzione in molti testi e sistemi il numero più basso, come `1`, indica la priorità più alta!). Lo scheduler assegna sempre la CPU al processo pronto con priorità maggiore (può essere sia *preemptive* sia *non-preemptive*).
+*   **Problema critico — *Starvation* (Attesa indefinita / "Morte per fame"):** Se nel sistema continuano ad arrivare processi ad alta priorità, un processo a bassa priorità potrebbe non ricevere **mai** la CPU!
+*   **Soluzione — *Aging* (Invecchiamento):** Il Sistema Operativo aumenta gradualmente la priorità di un processo man mano che trascorre tempo in attesa nella *Ready Queue*. Così anche il processo nato con la priorità più bassa prima o poi raggiungerà la cima e verrà eseguito.
+
+#### 4. Round Robin (RR) — Il re del Time Sharing
+Progettato specificamente per i sistemi interattivi (*time sharing*), il **Round Robin** combina la semplicità della coda circolare FIFO con la **prelazione temporizzata**.
+*   Viene fissato un piccolo intervallo di tempo chiamato **Time Quantum (`q`)** (tipicamente 10–100 ms).
+*   Ogni processo in testa alla *Ready Queue* riceve la CPU per al massimo `q` millisecondi: se termina prima cede subito la CPU; se invece non ha finito allo scadere del timer viene interrotto e rimesso in fondo alla coda.
+*   **La scelta delicata del Quantum `q`:**
+    *   Se `q` è **troppo grande**, Round Robin degenera in un semplice **FCFS** (perdendo l'interattività).
+    *   Se `q` è **troppo piccolo**, il numero di *Context Switch* esplode e la CPU spreca gran parte del tempo in puro **overhead**.
+
+<SimulatoreSchedulingCPU />
+
+#### 5. Code Multilivello (*Multilevel Queue*) e Tabella Comparativa
+I Sistemi Operativi reali (Windows, Linux, macOS) combinano i vantaggi degli algoritmi precedenti tramite le **Code Multilivello**: dividono i processi in classi distinte (es. processi di sistema urgenti, processi interattivi, processi batch in background), ciascuna con una propria coda e un proprio algoritmo interno (es. *Round Robin* per i processi interattivi, *FCFS* per quelli batch), e spesso permettono ai processi di spostarsi da una coda all'altra in base al loro comportamento (*Multilevel Feedback Queue*).
+
+| Algoritmo | Prelazione | Pregio principale | Difetto / Rischio |
+| :--- | :---: | :--- | :--- |
+| **FCFS** | No | Semplicissimo, nessuna starvation | *Convoy effect*, alto WT medio |
+| **SJF / SRTF** | No / Sì | Minimo *Waiting Time* medio teorico | Durata futura ignota, rischio starvation per job lunghi |
+| **Priorità** | No / Sì | Rispetta l'urgenza dei processi critici | **Starvation** (risolta con **Aging**) |
+| **Round Robin** | Sì | Equo, ottimo **Response Time** | Prestazioni molto sensibili alla scelta del quantum `q` |
+| **Code Multilivello** | Sì | Flessibile, usato nei SO moderni | Maggiore complessità di configurazione |
+
+:::tip[Idea chiave]
+Non esiste un algoritmo perfetto per tutto: **SJF** minimizza l'attesa media (ma richiede di conoscere la durata), **Round Robin** garantisce reattività a tutti gli utenti, e **Priorità + Aging** protegge i compiti urgenti evitando la *starvation*.
+:::
+
+:::caution[Errore tipico in verifica]
+Nel calcolo del **Waiting Time** con **Round Robin**, attenzione a non prendere solo l'istante di primo avvio! Poiché un processo viene interrotto e ripreso più volte, la formula sicura e infallibile è sempre: **`WT = Turnaround Time − CPU Burst`** (dove `TT = Istante di completamento finale − Istante di arrivo`).
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Che cos'è il <em>convoy effect</em> e in quale algoritmo si manifesta tipicamente?</summary>
+  <p>Si manifesta in <strong>FCFS</strong> quando un processo molto lungo occupa per primo la CPU, costringendo tutti i processi brevi arrivati dopo a restare bloccati in fila dietro di lui.</p>
+</details>
+
+<details>
+  <summary><strong>2. Domanda rapida:</strong> Cos'è la <em>starvation</em> nello scheduling a priorità e con quale tecnica viene risolta?</summary>
+  <p>La <strong>starvation</strong> è l'attesa indefinita di un processo a bassa priorità continuamente scavalcato da processi più urgenti; si risolve con l'<strong>aging</strong> (aumentare gradualmente la priorità del processo man mano che invecchia in coda).</p>
+</details>
+
+<details>
+  <summary><strong>3. Vero o Falso:</strong> In Round Robin, scegliere un quanto di tempo <code>q</code> enormemente grande fa comportare l'algoritmo esattamente come FCFS.</summary>
+  <p><strong>Vero.</strong> Se <code>q</code> è più grande del CPU burst di tutti i processi, nessuno viene mai interrotto dal timer e ogni processo finisce in ordine di arrivo (FCFS).</p>
+</details>
+
+---
+
+### Sintesi
+
+*   **FCFS:** Semplice coda FIFO non-preemptive, penalizzata dal *convoy effect*.
+*   **SJF / SRTF:** Ottimali per il tempo di attesa medio, ma nella pratica richiedono di stimare la durata futura dei burst.
+*   **Priorità:** Favorisce i processi più urgenti ma espone alla *starvation*, contrastata tramite *aging*.
+*   **Round Robin:** Assegna a turno un *time quantum* `q` fisso, offrendo un eccellente *Response Time* se `q` è ben calibrato rispetto all'overhead di Context Switch.
+*   **Code Multilivello:** Architettura adottata nei SO moderni per classificare e schedulare insieme processi interattivi e processi in background.
+
+---
+
+### Glossario
+
+*   **Diagramma di Gantt:** Rappresentazione grafica su linea temporale che mostra in quale intervallo di tempo ciascun processo occupa la CPU.
+*   **CPU Burst:** Durata continua di utilizzo della CPU richiesta da un processo prima di terminare o fermarsi per un'operazione di I/O.
+*   **Convoy Effect:** Rallentamento generale in FCFS dovuto a molti processi brevi bloccati dietro un singolo processo lungo.
+*   **Starvation:** Condizione anomala in cui un processo pronto non riesce mai a ottenere la CPU perché continuamente scavalcato da altri.
+*   **Aging:** Tecnica anti-starvation che incrementa progressivamente la priorità di un processo in funzione del tempo trascorso in attesa.
+*   **Time Quantum (`q`):** Intervallo massimo di CPU concesso consecutivamente a un processo nell'algoritmo Round Robin.

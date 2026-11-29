@@ -1,0 +1,146 @@
+---
+---
+<div class="widget-lim not-content no-print" data-widget="disk-sched">
+  <div class="widget-header">
+    <p class="widget-title">Lavagna Interattiva: Algoritmi di Scheduling della Testina del Disco</p>
+    <span class="widget-badge">Cilindri 0–199 · Testina iniziale: 53 (verso 199)</span>
+  </div>
+
+  <div class="ds-controls">
+    <button type="button" class="widget-btn active" data-alg="FCFS">FCFS</button>
+    <button type="button" class="widget-btn" data-alg="SSTF">SSTF (Più vicino)</button>
+    <button type="button" class="widget-btn" data-alg="SCAN">SCAN (Elevatore)</button>
+    <button type="button" class="widget-btn" data-alg="CSCAN">C-SCAN (Circolare)</button>
+  </div>
+
+  <div class="ds-queue">Coda richieste cilindri: <code>98, 183, 37, 122, 14, 124, 65, 67</code></div>
+
+  <svg viewBox="0 0 800 245" xmlns="http://www.w3.org/2000/svg" class="ds-svg" data-role="svg" role="img" aria-label="Percorso della testina del disco tra i cilindri"></svg>
+
+  <div class="ds-res" data-role="res"></div>
+</div>
+
+<style>
+  .ds-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.7rem;
+  }
+  .ds-queue {
+    font-size: 0.9rem;
+    color: var(--diag-muted);
+    margin-bottom: 0.7rem;
+  }
+  .ds-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: var(--diag-surface);
+    border: 1px solid var(--diag-border);
+    border-radius: 10px;
+    margin-bottom: 0.8rem;
+  }
+  .ds-res {
+    background: var(--diag-surface);
+    border-left: 4px solid var(--diag-accent);
+    border-radius: 8px;
+    padding: 0.7rem 0.95rem;
+    font-size: 0.93rem;
+    line-height: 1.5;
+  }
+</style>
+
+<script>
+  document.querySelectorAll('[data-widget="disk-sched"]').forEach((root) => {
+    const START = 53;
+    const REQ = [98, 183, 37, 122, 14, 124, 65, 67];
+    const btns = Array.from(root.querySelectorAll('[data-alg]')) as HTMLButtonElement[];
+    const svg = root.querySelector('[data-role="svg"]') as SVGSVGElement;
+    const resEl = root.querySelector('[data-role="res"]') as HTMLElement;
+
+    function computePath(alg: string): { path: number[]; note: string } {
+      if (alg === 'FCFS') {
+        return {
+          path: [START, ...REQ],
+          note: '<strong>FCFS</strong> serve le richieste in puro ordine di arrivo: equo ma fa compiere alla testina enormi balzi avanti e indietro!'
+        };
+      }
+      if (alg === 'SSTF') {
+        const rem = [...REQ];
+        const path = [START];
+        let cur = START;
+        while (rem.length) {
+          let best = 0;
+          for (let i = 1; i < rem.length; i++) {
+            if (Math.abs(rem[i] - cur) < Math.abs(rem[best] - cur)) best = i;
+          }
+          cur = rem.splice(best, 1)[0];
+          path.push(cur);
+        }
+        return {
+          path,
+          note: '<strong>SSTF (Shortest Seek Time First)</strong> sceglie sempre il cilindro più vicino: pochissimi spostamenti, ma rischia <em>starvation</em> per i cilindri estremi!'
+        };
+      }
+      const right = REQ.filter((x) => x >= START).sort((a, b) => a - b);
+      const left = REQ.filter((x) => x < START).sort((a, b) => a - b);
+      if (alg === 'SCAN') {
+        return {
+          path: [START, ...right, 199, ...left.reverse()],
+          note: '<strong>SCAN (Algoritmo dell\'Elevatore)</strong> sale fino al bordo (199) servendo tutto lungo il tragitto e poi inverte direzione tornando indietro: niente starvation!'
+        };
+      }
+      return {
+        path: [START, ...right, 199, 0, ...left],
+        note: '<strong>C-SCAN (Circular SCAN)</strong> serve solo salendo verso 199, poi torna rapidamente a 0 e riparte in un\'unica direzione: tempi di attesa più uniformi!'
+      };
+    }
+
+    function render(alg: string) {
+      const { path, note } = computePath(alg);
+      let totalMove = 0;
+      for (let i = 1; i < path.length; i++) totalMove += Math.abs(path[i] - path[i - 1]);
+
+      const padX = 40;
+      const w = 720;
+      const mapX = (c: number) => padX + (c / 199) * w;
+      const stepY = 180 / Math.max(1, path.length - 1);
+
+      const ticks = [0, 25, 50, 75, 100, 125, 150, 175, 199];
+      let out = `<line x1="${padX}" y1="32" x2="${padX + w}" y2="32" stroke="var(--diag-muted)" stroke-width="2"/>`;
+      ticks.forEach((tk) => {
+        const x = mapX(tk);
+        out += `<line x1="${x}" y1="26" x2="${x}" y2="38" stroke="var(--diag-muted)" stroke-width="1.5"/>`;
+        out += `<text x="${x}" y="20" text-anchor="middle" fill="var(--diag-muted)" font-size="11" font-family="monospace">${tk}</text>`;
+      });
+
+      const pts = path.map((c, i) => `${mapX(c).toFixed(1)},${(48 + i * stepY).toFixed(1)}`).join(' ');
+      out += `<polyline points="${pts}" fill="none" stroke="var(--diag-accent)" stroke-width="3" stroke-linejoin="round"/>`;
+
+      path.forEach((c, i) => {
+        const x = mapX(c);
+        const y = 48 + i * stepY;
+        const fill = i === 0 ? 'var(--diag-amber)' : 'var(--diag-green)';
+        out += `<circle cx="${x}" cy="${y}" r="5.5" fill="${fill}" stroke="var(--diag-bg)" stroke-width="1.5"/>`;
+        out += `<text x="${x + (c > 175 ? -10 : 10)}" y="${y + 4}" text-anchor="${c > 175 ? 'end' : 'start'}" fill="var(--diag-text)" font-size="11" font-weight="700" font-family="monospace">${c}</text>`;
+      });
+
+      svg.innerHTML = out;
+      resEl.innerHTML = `
+        <div><strong>Ordine servito:</strong> <code>${path.join(' → ')}</code></div>
+        <div><strong>Spostamento totale della testina:</strong> <span style="color:var(--diag-green);font-weight:800;font-size:1.05rem">${totalMove} cilindri</span></div>
+        <div style="margin-top:0.35rem;color:var(--diag-muted)">${note}</div>
+      `;
+    }
+
+    btns.forEach((b) => {
+      b.addEventListener('click', () => {
+        btns.forEach((x) => x.classList.toggle('active', x === b));
+        render(b.dataset.alg || 'FCFS');
+      });
+    });
+
+    render('FCFS');
+  });
+</script>

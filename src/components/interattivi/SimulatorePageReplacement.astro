@@ -1,0 +1,166 @@
+---
+---
+<div class="widget-lim not-content no-print" data-widget="page-repl">
+  <div class="widget-header">
+    <p class="widget-title">Lavagna Interattiva: Algoritmi di Rimpiazzamento Pagine (FIFO, Ottimo, LRU)</p>
+    <span class="widget-badge">Hit vs Page Fault &amp; Anomalia di Belady</span>
+  </div>
+
+  <div class="pr-controls">
+    <button type="button" class="widget-btn active" data-algo="FIFO">FIFO</button>
+    <button type="button" class="widget-btn" data-algo="OPT">Ottimo (Belady)</button>
+    <button type="button" class="widget-btn" data-algo="LRU">LRU</button>
+    <label class="pr-sel-lbl">
+      Frame RAM:
+      <select class="widget-input" data-role="frames">
+        <option value="3" selected>3 Frame</option>
+        <option value="4">4 Frame</option>
+      </select>
+    </label>
+    <label class="pr-sel-lbl">
+      Sequenza:
+      <select class="widget-input" data-role="preset">
+        <option value="7,0,1,2,0,3,0,4,2,3,0,3,2" selected>Classica (7,0,1,2,0,3...)</option>
+        <option value="1,2,3,4,1,2,5,1,2,3,4,5">Anomalia di Belady (1,2,3,4,1,2,5...)</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="pr-scroll">
+    <table class="pr-table" data-role="table"></table>
+  </div>
+
+  <div class="pr-summary" data-role="summary"></div>
+</div>
+
+<style>
+  .pr-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+  }
+  .pr-sel-lbl {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+  .pr-scroll { overflow-x: auto; margin-bottom: 0.85rem; }
+  .pr-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88rem;
+  }
+  :global(.pr-table th), :global(.pr-table td) {
+    border: 1px solid var(--diag-border);
+    padding: 0.38rem 0.48rem;
+    text-align: center;
+  }
+  :global(.pr-table th) { background: var(--diag-surface); color: var(--diag-accent); }
+  :global(.pr-fault) { background: var(--diag-rose-soft); color: var(--diag-rose); font-weight: 800; }
+  :global(.pr-hit) { background: var(--diag-green-soft); color: var(--diag-green); font-weight: 800; }
+  .pr-summary {
+    background: var(--diag-surface);
+    border-left: 4px solid var(--diag-accent);
+    border-radius: 8px;
+    padding: 0.7rem 0.95rem;
+    font-size: 0.93rem;
+    line-height: 1.5;
+  }
+</style>
+
+<script>
+  document.querySelectorAll('[data-widget="page-repl"]').forEach((root) => {
+    const algoBtns = Array.from(root.querySelectorAll('[data-algo]')) as HTMLButtonElement[];
+    const framesSel = root.querySelector('[data-role="frames"]') as HTMLSelectElement;
+    const presetSel = root.querySelector('[data-role="preset"]') as HTMLSelectElement;
+    const tableEl = root.querySelector('[data-role="table"]') as HTMLElement;
+    const summaryEl = root.querySelector('[data-role="summary"]') as HTMLElement;
+
+    let algo = 'FIFO';
+
+    function simulate(seq: number[], nFrames: number, alg: string) {
+      const frames: (number | null)[] = Array(nFrames).fill(null);
+      const arrival: number[] = Array(nFrames).fill(-1);
+      const lastUsed: number[] = Array(nFrames).fill(-1);
+      const cols: { page: number; state: (number | null)[]; fault: boolean }[] = [];
+      let faults = 0;
+
+      seq.forEach((p, step) => {
+        const hitIdx = frames.indexOf(p);
+        if (hitIdx !== -1) {
+          lastUsed[hitIdx] = step;
+          cols.push({ page: p, state: [...frames], fault: false });
+          return;
+        }
+        faults++;
+        const emptyIdx = frames.indexOf(null);
+        let victim = emptyIdx;
+        if (victim === -1) {
+          if (alg === 'FIFO') {
+            victim = 0;
+            for (let i = 1; i < nFrames; i++) if (arrival[i] < arrival[victim]) victim = i;
+          } else if (alg === 'LRU') {
+            victim = 0;
+            for (let i = 1; i < nFrames; i++) if (lastUsed[i] < lastUsed[victim]) victim = i;
+          } else {
+            // OPT: pagina usata più tardi nel futuro (o mai più)
+            let farthest = -1;
+            victim = 0;
+            for (let i = 0; i < nFrames; i++) {
+              const nextUse = seq.indexOf(frames[i]!, step + 1);
+              if (nextUse === -1) { victim = i; break; }
+              if (nextUse > farthest) { farthest = nextUse; victim = i; }
+            }
+          }
+        }
+        frames[victim] = p;
+        arrival[victim] = step;
+        lastUsed[victim] = step;
+        cols.push({ page: p, state: [...frames], fault: true });
+      });
+
+      return { cols, faults };
+    }
+
+    function render() {
+      const seq = presetSel.value.split(',').map(Number);
+      const nFrames = Number(framesSel.value);
+      const { cols, faults } = simulate(seq, nFrames, algo);
+      const hits = seq.length - faults;
+
+      let html = `<thead><tr><th>Richiesta</th>${cols.map((c) => `<th>${c.page}</th>`).join('')}</tr></thead><tbody>`;
+      for (let f = 0; f < nFrames; f++) {
+        html += `<tr><th>Frame ${f}</th>${cols.map((c) => `<td>${c.state[f] === null ? '—' : c.state[f]}</td>`).join('')}</tr>`;
+      }
+      html += `<tr><th>Esito</th>${cols.map((c) => `<td class="${c.fault ? 'pr-fault' : 'pr-hit'}">${c.fault ? 'PF' : 'Hit'}</td>`).join('')}</tr></tbody>`;
+      tableEl.innerHTML = html;
+
+      const isBelady = presetSel.value.startsWith('1,2,3,4,1,2,5') && algo === 'FIFO';
+      const extra = isBelady
+        ? `<br/><strong style="color:var(--diag-amber)">Anomalia di Belady!</strong> Prova a passare da <strong>3 Frame (9 PF)</strong> a <strong>4 Frame (10 PF)</strong> con FIFO: aumentando la RAM i Page Fault <em>aumentano</em>!`
+        : '';
+
+      summaryEl.innerHTML = `
+        <strong>Algoritmo ${algo} (${nFrames} frame):</strong>
+        <span style="color:var(--diag-rose);font-weight:800">${faults} Page Fault (PF)</span> ·
+        <span style="color:var(--diag-green);font-weight:800">${hits} Hit</span> su ${seq.length} richieste.${extra}
+      `;
+    }
+
+    algoBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        algo = b.dataset.algo || 'FIFO';
+        algoBtns.forEach((x) => x.classList.toggle('active', x === b));
+        render();
+      });
+    });
+    framesSel.addEventListener('change', render);
+    presetSel.addEventListener('change', render);
+    render();
+  });
+</script>

@@ -1,0 +1,169 @@
+---
+---
+<div class="widget-lim not-content no-print" data-widget="paginazione-mmu">
+  <div class="widget-header">
+    <p class="widget-title">Lavagna Interattiva: Traduzione Indirizzo Logico → Fisico nella Paginazione</p>
+    <span class="widget-badge">Dimensione Pagina / Frame = 1.024 byte (1 KB)</span>
+  </div>
+
+  <div class="pm-controls">
+    <label>
+      Pagina logica <code>p</code> (0–3):
+      <select class="widget-input" data-role="page-sel">
+        <option value="0">Pagina 0</option>
+        <option value="1" selected>Pagina 1</option>
+        <option value="2">Pagina 2</option>
+        <option value="3">Pagina 3</option>
+      </select>
+    </label>
+    <label>
+      Offset <code>d</code> (0–1023):
+      <input type="number" class="widget-input" style="width:96px" min="0" max="1023" value="250" data-role="off-inp" />
+    </label>
+  </div>
+
+  <div class="pm-grid">
+    <div class="pm-col">
+      <div class="pm-col-title">1. Spazio Logico (Processo)</div>
+      <div data-role="logical"></div>
+    </div>
+
+    <div class="pm-col">
+      <div class="pm-col-title">2. Page Table (MMU)</div>
+      <div data-role="table"></div>
+    </div>
+
+    <div class="pm-col">
+      <div class="pm-col-title">3. RAM Fisica (Frame sparsi!)</div>
+      <div data-role="physical"></div>
+    </div>
+  </div>
+
+  <div class="pm-calc" data-role="calc"></div>
+</div>
+
+<style>
+  .pm-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+    margin-bottom: 1rem;
+    font-size: 0.92rem;
+    font-weight: 700;
+  }
+  .pm-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.9rem;
+    margin-bottom: 1rem;
+  }
+  .pm-col {
+    background: var(--diag-surface);
+    border: 1px solid var(--diag-border);
+    border-radius: 10px;
+    padding: 0.75rem;
+  }
+  .pm-col-title {
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: var(--diag-accent);
+    margin-bottom: 0.55rem;
+    text-transform: uppercase;
+  }
+  :global(.pm-row) {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.42rem 0.65rem;
+    margin-bottom: 0.35rem;
+    border-radius: 7px;
+    background: var(--diag-bg);
+    border: 1.5px solid var(--diag-border);
+    font-size: 0.86rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    cursor: pointer;
+  }
+  :global(.pm-row.hl) {
+    border-color: var(--diag-amber);
+    background: var(--diag-amber-soft);
+    color: var(--diag-text);
+    font-weight: 800;
+  }
+  :global(.pm-row.hl-green) {
+    border-color: var(--diag-green);
+    background: var(--diag-green-soft);
+    color: var(--diag-green);
+    font-weight: 800;
+  }
+  .pm-calc {
+    background: var(--diag-surface);
+    border-left: 4px solid var(--diag-green);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    font-size: 0.94rem;
+    line-height: 1.6;
+  }
+</style>
+
+<script>
+  document.querySelectorAll('[data-widget="paginazione-mmu"]').forEach((root) => {
+    const PAGE_SIZE = 1024;
+    // Pagina logica -> Frame fisico non contiguo!
+    const pageTable = [5, 2, 7, 1];
+    const pageSel = root.querySelector('[data-role="page-sel"]') as HTMLSelectElement;
+    const offInp = root.querySelector('[data-role="off-inp"]') as HTMLInputElement;
+    const logEl = root.querySelector('[data-role="logical"]') as HTMLElement;
+    const tabEl = root.querySelector('[data-role="table"]') as HTMLElement;
+    const phyEl = root.querySelector('[data-role="physical"]') as HTMLElement;
+    const calcEl = root.querySelector('[data-role="calc"]') as HTMLElement;
+
+    function render() {
+      const p = Number(pageSel.value);
+      let d = parseInt(offInp.value, 10);
+      if (Number.isNaN(d)) d = 0;
+      d = Math.max(0, Math.min(1023, d));
+      offInp.value = String(d);
+
+      const f = pageTable[p];
+      const logicalAddr = p * PAGE_SIZE + d;
+      const physicalAddr = f * PAGE_SIZE + d;
+
+      logEl.innerHTML = [0, 1, 2, 3].map((i) =>
+        `<div class="pm-row ${i === p ? 'hl' : ''}" data-pick="${i}"><span>Pagina ${i}</span><span>${i * 1024}–${(i + 1) * 1024 - 1}</span></div>`
+      ).join('');
+
+      tabEl.innerHTML = pageTable.map((fr, i) =>
+        `<div class="pm-row ${i === p ? 'hl' : ''}" data-pick="${i}"><span>Pag ${i} →</span><span>Frame ${fr}</span></div>`
+      ).join('');
+
+      phyEl.innerHTML = [0, 1, 2, 3, 4, 5, 6, 7].map((fr) => {
+        const owner = pageTable.indexOf(fr);
+        const lbl = owner >= 0 ? `Pag ${owner}` : 'Libero / Altro';
+        return `<div class="pm-row ${fr === f ? 'hl-green' : ''}"><span>Frame ${fr}</span><span>${lbl}</span></div>`;
+      }).join('');
+
+      logEl.querySelectorAll('[data-pick]').forEach((el) => {
+        el.addEventListener('click', () => {
+          pageSel.value = (el as HTMLElement).dataset.pick || '0';
+          render();
+        });
+      });
+      tabEl.querySelectorAll('[data-pick]').forEach((el) => {
+        el.addEventListener('click', () => {
+          pageSel.value = (el as HTMLElement).dataset.pick || '0';
+          render();
+        });
+      });
+
+      calcEl.innerHTML = `
+        <div><strong>Indirizzo Logico:</strong> (p = ${p}, d = ${d}) → ${p} × 1024 + ${d} = <strong>${logicalAddr}</strong></div>
+        <div><strong>Traduzione MMU:</strong> la Page Table mappa <code>Pagina ${p} → Frame ${f}</code> (l'offset <code>d = ${d}</code> resta invariato!)</div>
+        <div><strong>Indirizzo Fisico in RAM:</strong> ${f} × 1024 + ${d} = <strong style="color:var(--diag-green)">${physicalAddr}</strong></div>
+      `;
+    }
+
+    pageSel.addEventListener('change', render);
+    offInp.addEventListener('input', render);
+    render();
+  });
+</script>

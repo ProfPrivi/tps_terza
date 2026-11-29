@@ -1,0 +1,187 @@
+---
+---
+<div class="widget-lim not-content no-print" data-widget="stati-processo">
+  <div class="widget-header">
+    <p class="widget-title">Lavagna Interattiva: Ciclo di Vita e Transizioni di Stato di un Processo</p>
+    <span class="widget-badge">Modello a 5 Stati</span>
+  </div>
+
+  <div class="sp-caption" data-role="caption"></div>
+
+  <div class="sp-actions" data-role="actions"></div>
+
+  <svg viewBox="0 0 820 290" xmlns="http://www.w3.org/2000/svg" class="sp-svg" role="img" aria-label="Diagramma interattivo dei 5 stati di un processo">
+    <defs>
+      <marker id="arr-sp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diag-muted)" />
+      </marker>
+    </defs>
+
+    <!-- Frecce transizioni -->
+    <line x1="138" y1="115" x2="210" y2="115" stroke="var(--diag-muted)" stroke-width="2" marker-end="url(#arr-sp)" />
+    <text x="174" y="105" text-anchor="middle" fill="var(--diag-muted)" font-size="10">Ammetti</text>
+
+    <!-- Ready -> Running (sopra) -->
+    <path d="M 340 96 Q 410 58 476 96" fill="none" stroke="var(--diag-muted)" stroke-width="2" marker-end="url(#arr-sp)" />
+    <text x="410" y="68" text-anchor="middle" fill="var(--diag-green)" font-size="10.5" font-weight="700">Dispatch (Scheduler)</text>
+
+    <!-- Running -> Ready (sotto) -->
+    <path d="M 476 134 Q 410 165 340 134" fill="none" stroke="var(--diag-muted)" stroke-width="2" marker-end="url(#arr-sp)" />
+    <text x="410" y="160" text-anchor="middle" fill="var(--diag-amber)" font-size="10">Fine Quantum / Preemption</text>
+
+    <!-- Running -> Terminated -->
+    <line x1="605" y1="115" x2="676" y2="115" stroke="var(--diag-muted)" stroke-width="2" marker-end="url(#arr-sp)" />
+    <text x="640" y="105" text-anchor="middle" fill="var(--diag-muted)" font-size="10">Exit</text>
+
+    <!-- Running -> Waiting -->
+    <path d="M 542 152 Q 525 228 476 238" fill="none" stroke="var(--diag-muted)" stroke-width="2" marker-end="url(#arr-sp)" />
+    <text x="568" y="212" text-anchor="middle" fill="var(--diag-rose)" font-size="10.5" font-weight="700">Richiesta I/O</text>
+
+    <!-- Waiting -> Ready -->
+    <path d="M 342 238 Q 290 228 278 154" fill="none" stroke="var(--diag-muted)" stroke-width="2" marker-end="url(#arr-sp)" />
+    <text x="242" y="212" text-anchor="middle" fill="var(--diag-accent)" font-size="10.5" font-weight="700">I/O Completato</text>
+
+    <!-- Nodi stato -->
+    <g data-node="NEW">
+      <rect x="20" y="82" width="118" height="66" rx="12" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="2" />
+      <text x="79" y="112" text-anchor="middle" fill="var(--diag-text)" font-size="14" font-weight="800">NEW</text>
+      <text x="79" y="131" text-anchor="middle" fill="var(--diag-muted)" font-size="10.5">(Nuovo)</text>
+    </g>
+
+    <g data-node="READY">
+      <rect x="215" y="82" width="125" height="66" rx="12" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="2" />
+      <text x="277" y="112" text-anchor="middle" fill="var(--diag-text)" font-size="14" font-weight="800">READY</text>
+      <text x="277" y="131" text-anchor="middle" fill="var(--diag-muted)" font-size="10.5">(Pronto in coda)</text>
+    </g>
+
+    <g data-node="RUNNING">
+      <rect x="480" y="82" width="125" height="66" rx="12" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="2" />
+      <text x="542" y="112" text-anchor="middle" fill="var(--diag-text)" font-size="14" font-weight="800">RUNNING</text>
+      <text x="542" y="131" text-anchor="middle" fill="var(--diag-muted)" font-size="10.5">(In esecuzione)</text>
+    </g>
+
+    <g data-node="WAITING">
+      <rect x="345" y="206" width="130" height="66" rx="12" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="2" />
+      <text x="410" y="236" text-anchor="middle" fill="var(--diag-text)" font-size="14" font-weight="800">WAITING</text>
+      <text x="410" y="255" text-anchor="middle" fill="var(--diag-muted)" font-size="10.5">(Bloccato / Attesa)</text>
+    </g>
+
+    <g data-node="TERMINATED">
+      <rect x="680" y="82" width="120" height="66" rx="12" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="2" />
+      <text x="740" y="112" text-anchor="middle" fill="var(--diag-text)" font-size="13.5" font-weight="800">TERMINATED</text>
+      <text x="740" y="131" text-anchor="middle" fill="var(--diag-muted)" font-size="10.5">(Terminato)</text>
+    </g>
+  </svg>
+</div>
+
+<style>
+  .sp-caption {
+    background: var(--diag-surface);
+    border-left: 4px solid var(--diag-accent);
+    border-radius: 8px;
+    padding: 0.7rem 0.95rem;
+    margin-bottom: 0.8rem;
+    font-size: 0.94rem;
+    line-height: 1.5;
+  }
+  .sp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.85rem;
+  }
+  .sp-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  :global(.sp-svg g.sp-active rect) {
+    stroke: var(--diag-accent) !important;
+    stroke-width: 3.5 !important;
+    fill: var(--diag-accent-soft) !important;
+  }
+  :global(.sp-svg g.sp-active-run rect) {
+    stroke: var(--diag-green) !important;
+    stroke-width: 3.5 !important;
+    fill: var(--diag-green-soft) !important;
+  }
+  :global(.sp-svg g.sp-active-wait rect) {
+    stroke: var(--diag-amber) !important;
+    stroke-width: 3.5 !important;
+    fill: var(--diag-amber-soft) !important;
+  }
+  :global(.sp-svg g.sp-active-term rect) {
+    stroke: var(--diag-rose) !important;
+    stroke-width: 3.5 !important;
+    fill: var(--diag-rose-soft) !important;
+  }
+</style>
+
+<script>
+  document.querySelectorAll('[data-widget="stati-processo"]').forEach((root) => {
+    const captionEl = root.querySelector('[data-role="caption"]') as HTMLElement;
+    const actionsEl = root.querySelector('[data-role="actions"]') as HTMLElement;
+    const nodes = Array.from(root.querySelectorAll('[data-node]'));
+
+    const stateInfo: Record<string, { desc: string; cls: string; transitions: { label: string; to: string; primary?: boolean }[] }> = {
+      NEW: {
+        desc: '<strong>Stato NEW (Nuovo):</strong> L\'utente ha avviato il programma. Il SO sta creando il PCB e predisponendo lo spazio in memoria.',
+        cls: 'sp-active',
+        transitions: [{ label: 'Ammetti in RAM → READY', to: 'READY', primary: true }],
+      },
+      READY: {
+        desc: '<strong>Stato READY (Pronto):</strong> Il processo è carico in RAM e ha tutto ciò che serve, ma attende nella <em>Ready Queue</em> che lo scheduler gli assegni la CPU.',
+        cls: 'sp-active',
+        transitions: [{ label: 'Dispatch (assegna CPU) → RUNNING', to: 'RUNNING', primary: true }],
+      },
+      RUNNING: {
+        desc: '<strong>Stato RUNNING (In esecuzione):</strong> Le istruzioni del processo sono attualmente eseguite dalla CPU! Scegli l\'evento che accade ora:',
+        cls: 'sp-active-run',
+        transitions: [
+          { label: 'Fine Quantum (Timer) → READY', to: 'READY' },
+          { label: 'Richiesta I/O (es. leggi disco) → WAITING', to: 'WAITING', primary: true },
+          { label: 'Fine programma (Exit) → TERMINATED', to: 'TERMINATED' },
+        ],
+      },
+      WAITING: {
+        desc: '<strong>Stato WAITING (Bloccato / Attesa):</strong> Il processo non può usare la CPU finché non arriva il dato dal disco o dall\'utente. Nota: <em>non può mai tornare subito in RUNNING!</em>',
+        cls: 'sp-active-wait',
+        transitions: [{ label: 'Interrupt: I/O Completato → READY', to: 'READY', primary: true }],
+      },
+      TERMINATED: {
+        desc: '<strong>Stato TERMINATED (Terminato):</strong> L\'esecuzione è conclusa. Il SO libera memoria RAM, file aperti e infine elimina il PCB.',
+        cls: 'sp-active-term',
+        transitions: [{ label: '↺ Crea un nuovo processo (Reset)', to: 'NEW', primary: true }],
+      },
+    };
+
+    let current = 'NEW';
+
+    function render() {
+      const info = stateInfo[current];
+      captionEl.innerHTML = info.desc;
+
+      nodes.forEach((n) => {
+        n.classList.remove('sp-active', 'sp-active-run', 'sp-active-wait', 'sp-active-term');
+        if (n.getAttribute('data-node') === current) {
+          n.classList.add(info.cls);
+        }
+      });
+
+      actionsEl.innerHTML = '';
+      info.transitions.forEach((t) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `widget-btn ${t.primary ? 'primary' : ''}`;
+        btn.textContent = t.label;
+        btn.addEventListener('click', () => {
+          current = t.to;
+          render();
+        });
+        actionsEl.appendChild(btn);
+      });
+    }
+
+    render();
+  });
+</script>

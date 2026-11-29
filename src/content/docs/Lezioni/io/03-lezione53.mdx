@@ -1,0 +1,97 @@
+---
+title: "5.3 I dischi magnetici e lo scheduling del disco"
+description: "Geometria fisica dei dischi magnetici (piatti, tracce, cilindri, settori), tempi di accesso (seek, rotational latency, transfer) e algoritmi di scheduling della testina (FCFS, SSTF, SCAN, C-SCAN)."
+---
+import GeometriaDiscoMagnetico from '/src/components/diagrammi/GeometriaDiscoMagnetico.astro';
+import SimulatoreSchedulingDisco from '/src/components/interattivi/SimulatoreSchedulingDisco.astro';
+
+### Introduzione
+
+Nonostante la diffusione degli SSD nei computer portatili, i **dischi magnetici (HDD — Hard Disk Drive)** continuano a costituire la spina dorsale dei data center, dei server aziendali e degli archivi di massa grazie al loro imbattibile costo per Terabyte. Essendo dispositivi **elettromeccanici** (con piatti che ruotano e un braccio fisico che si muove), i dischi magnetici sono enormemente più lenti della RAM.
+
+Per spremere il massimo delle prestazioni da un disco rigido, il Sistema Operativo non può servire a caso le richieste di lettura e scrittura: deve conoscere la sua **geometria fisica** e ordinare i movimenti della testina tramite appositi **algoritmi di scheduling del disco**. In questa lezione smonteremo un HDD e vedremo in azione FCFS, SSTF, SCAN e C-SCAN.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Geometria Fisica di un Disco Magnetico
+All'interno di un Hard Disk troviamo una pila di dischi rigidi metallici rivestiti di materiale magnetico che ruotano attorno a un perno centrale a velocità costante (tipicamente **5.400**, **7.200** o **15.000 giri al minuto — RPM**). La superficie magnetica è organizzata in quattro elementi gerarchici:
+*   **Piatto (*Platter*):** Ogni disco rigido fisico, leggibile su entrambe le superfici (superiore e inferiore) da apposite testine sospese a pochi nanometri dalla superficie senza mai toccarla.
+*   **Traccia (*Track*):** Ognuna delle migliaia di corone circolari concentriche disegnate su una superficie del piatto (come le corsie di una pista di atletica).
+*   **Settore (*Sector*):** Ogni spicchio in cui viene divisa una traccia. È la più piccola unità fisica leggibile o scrivibile dal disco (storicamente `512 byte`, oggi `4.096 byte`).
+*   **Cilindro (*Cylinder*):** L'insieme di **tutte le tracce con lo stesso raggio** sovrapposte su tutte le facce di tutti i piatti! Poiché tutte le testine sono montate rigidamente sullo stesso braccio "a pettine", quando il braccio si posiziona sul cilindro `k`, tutte le testine possono leggere simultaneamente tutte le tracce di quel cilindro senza dover muovere il braccio!
+
+#### 2. Le Tre Componenti del Tempo di Accesso
+Quando il Sistema Operativo ordina di leggere un settore su un disco magnetico, il tempo totale di attesa è la somma di tre contributi ben distinti:
+1.  **Seek Time (*Tempo di posizionamento*):** Il tempo impiegato dal braccio meccanico per spostare la testina fino alla traccia (cilindro) desiderata. È di gran lunga la componente **più lenta e critica** (`3 – 12 ms`).
+2.  **Rotational Latency (*Latenza di rotazione*):** Una volta che la testina è sulla traccia giusta, deve attendere che il piatto ruoti portando esattamente il settore richiesto sotto la testina. In media corrisponde a **mezzo giro completo** del disco (a 7.200 RPM, un giro dura ~8,3 ms → latenza media ~`4,2 ms`).
+3.  **Transfer Time (*Tempo di trasferimento*):** Il tempo effettivo per leggere i bit magnetizzati dal settore e inviarli sul bus al controller (rapidissimo: spesso meno di `0,1 ms`).
+
+**`Tempo di accesso totale = Seek Time + Rotational Latency + Transfer Time`**
+
+<GeometriaDiscoMagnetico />
+
+#### 3. Gli Algoritmi di Scheduling della Testina del Disco
+Poiché il **Seek Time** domina il tempo di accesso, il Sistema Operativo cerca di **minimizzare gli spostamenti del braccio meccanico** riordinando la coda di richieste di lettura/scrittura dirette ai vari cilindri! Vediamo i quattro algoritmi classici:
+
+*   **1. FCFS (*First-Come, First-Served*):**
+    Serve i cilindri nell'esatto ordine in cui arrivano le richieste.
+    *   *Valutazione:* È perfettamente equo (nessuna starvation), ma fa compiere alla testina enormi salti casuali avanti e indietro da un capo all'altro del disco!
+*   **2. SSTF (*Shortest Seek Time First*):**
+    Sceglie ogni volta la richiesta in coda **più vicina alla posizione attuale della testina** (minimo spostamento immediato).
+    *   *Valutazione:* Riduce drasticamente gli spostamenti rispetto a FCFS, ma soffre del rischio di **starvation**: richieste su cilindri estremi (es. cilindro `14` o `183`) possono aspettare all'infinito se continuano ad arrivare richieste vicino al centro!
+*   **3. SCAN (Algoritmo dell'Elevatore):**
+    La testina si comporta esattamente come un **ascensore** in un palazzo: parte in una direzione (es. verso il cilindro `199`) servendo tutte le richieste che incontra lungo il cammino fino a raggiungere il bordo, poi inverte marcia e serve tutto al ritorno verso `0`.
+    *   *Valutazione:* Elimina completamente la starvation e riduce drasticamente il seek time! (Variante *LOOK*: inverte marcia già sull'ultima richiesta invece di arrivare inutilmente fino al bordo fisico `199`).
+*   **4. C-SCAN (*Circular SCAN*):**
+    Simile a SCAN, ma serve le richieste **solo in una direzione** (es. salendo verso `199`); raggiunta l'estremità, la testina torna rapidamente al cilindro `0` senza servire nulla lungo il ritorno e ricomincia a salire.
+    *   *Valutazione:* Offre tempi di attesa molto più **uniformi** rispetto a SCAN (dove i cilindri centrali venivano serviti due volte più spesso di quelli esterni!).
+
+<SimulatoreSchedulingDisco />
+
+:::tip[Idea chiave]
+In un Hard Disk meccanico il nemico numero uno delle prestazioni è il **Seek Time** (spostamento fisico del braccio). Algoritmi come **SCAN (Elevatore)** e **C-SCAN** riordinano le richieste per cilindro riducendo enormemente i movimenti della testina senza causare *starvation*!
+:::
+
+:::caution[Errore tipico in verifica]
+Nel calcolo degli spostamenti di **SCAN** e **C-SCAN**, fai attenzione al bordo del disco!
+* In **SCAN** puro (a differenza di *LOOK*), la testina arriva fino all'**estremo del disco** (es. `199`) prima di invertire direzione!
+* In **C-SCAN**, quando la testina torna da `199` a `0`, ricorda di conteggiare (o specificare chiaramente secondo la convenzione del docente) il ritorno a vuoto fino a `0` prima di riprendere a salire.
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Qual è la differenza tra una <em>traccia</em> e un <em>cilindro</em> in un Hard Disk con più piatti?</summary>
+  <p>Una <strong>traccia</strong> è un singolo anello concentrico su una sola faccia di un piatto; un <strong>cilindro</strong> è l'insieme verticale di tutte le tracce con lo stesso raggio su tutte le facce di tutti i piatti sovrapposti.</p>
+</details>
+
+<details>
+  <summary><strong>2. Domanda rapida:</strong> Tra <em>Seek Time</em>, <em>Rotational Latency</em> e <em>Transfer Time</em>, qual è normalmente la componente più lenta che gli algoritmi di scheduling del disco cercano di ridurre?</summary>
+  <p>Il <strong>Seek Time</strong> (tempo di spostamento meccanico del braccio da un cilindro all'altro).</p>
+</details>
+
+<details>
+  <summary><strong>3. Vero o Falso:</strong> L'algoritmo SSTF garantisce che nessuna richiesta rimanga mai in attesa indefinita (zero starvation).</summary>
+  <p><strong>Falso.</strong> SSTF può causare <strong>starvation</strong> ai cilindri periferici se continuano ad arrivare richieste vicine alla testina; per eliminare la starvation si usa <strong>SCAN (Elevatore)</strong> o <strong>C-SCAN</strong>.</p>
+</details>
+
+---
+
+### Sintesi
+
+*   **Geometria HDD:** Piatti rotanti divisi in tracce concentriche e settori; le tracce sovrapposte con uguale raggio formano un **cilindro**.
+*   **Tempo di accesso:** Somma di *Seek Time* (spostamento braccio, il più lento), *Rotational Latency* (attesa rotazione) e *Transfer Time* (lettura bit).
+*   **Scheduling del disco:** *FCFS* (semplice ma lento), *SSTF* (breve ma rischia starvation), *SCAN* (ascensore, elimina starvation) e *C-SCAN* (tempi di attesa più uniformi).
+
+---
+
+### Glossario
+
+*   **Traccia:** Anello circolare concentrico inciso magneticamente sulla superficie di un piatto di un Hard Disk.
+*   **Settore:** Suddivisione ad arco di una traccia che rappresenta la minima unità fisica di lettura/scrittura del disco (es. 512 B o 4 KB).
+*   **Cilindro:** Insieme delle tracce aventi lo stesso raggio su tutte le superfici dei piatti di un HDD, accessibili con un unico posizionamento del braccio.
+*   **Seek Time:** Tempo necessario al braccio meccanico del disco per spostare la testina fino al cilindro richiesto.
+*   **Rotational Latency:** Tempo medio di attesa affinché la rotazione del piatto porti il settore desiderato esattamente sotto la testina.
+*   **Algoritmo SCAN (Elevatore):** Politica di scheduling del disco in cui la testina spazza avanti e indietro i cilindri servendo ordinatamente tutte le richieste lungo il percorso.

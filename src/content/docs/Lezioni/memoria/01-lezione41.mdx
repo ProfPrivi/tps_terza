@@ -1,0 +1,94 @@
+---
+title: "4.1 I processi e la memoria: spazio logico, fisico e protezione"
+description: "Indirizzi logici e fisici, ruolo della MMU (Memory Management Unit), protezione hardware della memoria tramite registri Base e Limite."
+---
+import MmuBaseLimite from '/src/components/diagrammi/MmuBaseLimite.astro';
+
+### Introduzione
+
+Come sappiamo dal Modello di Von Neumann, affinché la CPU possa eseguire un programma, istruzioni e dati devono risiedere nella **Memoria Centrale (RAM)**. Nei moderni sistemi multiprogrammati, tuttavia, la RAM non ospita un solo programma, bensì decine di processi contemporaneamente insieme al Kernel del Sistema Operativo.
+
+Da questa convivenza nascono immediatamente due grandi sfide:
+1.  **Protezione:** Impedire che un processo scritto male (o malevolo) possa leggere o sovrascrivere i dati di un altro processo o del Sistema Operativo.
+2.  **Indipendenza dalla posizione:** Permettere a un programma di funzionare correttamente **ovunque** il Sistema Operativo decida di collocarlo in RAM.
+
+In questa lezione scopriremo come la separazione tra **spazio degli indirizzi logico** e **fisico**, gestita dall'unità hardware **MMU**, risolva brillantemente entrambi i problemi.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Spazio degli Indirizzi Logico vs Fisico
+Per semplificare sia il lavoro dei programmatori sia quello del Sistema Operativo, si introduce una fondamentale distinzione tra due concetti:
+*   **Indirizzo Logico (o Virtuale):** È l'indirizzo generato dalla CPU durante l'esecuzione del programma. Ogni processo "crede" di avere a disposizione uno spazio privato che parte sempre dall'indirizzo `0` fino a un massimo `Max`. L'insieme di tutti gli indirizzi logici generabili dal processo è lo **Spazio degli Indirizzi Logico**.
+*   **Indirizzo Fisico (o Reale):** È la coordinata reale della cella nei banchi fisici di memoria RAM (cioè l'indirizzo che viaggia sul Bus degli Indirizzi verso la memoria centrale). L'insieme delle celle reali di RAM costituisce lo **Spazio degli Indirizzi Fisico**.
+
+*Metafora didattica:* Immaginiamo un grande albergo (la **RAM fisica**) con stanze numerate da `100` a `999`. Una scolaresca in gita (il **processo**) prenota 20 stanze. Sul foglio della professoressa le stanze dei ragazzi sono numerate semplicemente da `0` a `19` (**indirizzi logici**), ma la reception dell'albergo (la **MMU**) sa che quelle 20 stanze corrispondono fisicamente alle camere dalla `400` alla `419` (**indirizzi fisici**)!
+
+#### 2. La MMU (Memory Management Unit)
+La traduzione continua da ogni indirizzo logico a quello fisico corrispondente **non può essere fatta via software** dal Sistema Operativo, perché rallenterebbe ogni singola istruzione della CPU! Viene quindi eseguita istantaneamente a tempo reale da un circuito hardware dedicato integrato nel processore: la **MMU (*Memory Management Unit*)**.
+
+#### 3. Protezione Hardware: Registri Base e Limite
+Il modello più semplice di protezione e traduzione hardware utilizza una coppia di registri speciali interni alla MMU, che il Sistema Operativo aggiorna ogni volta che effettua un *Context Switch* (leggendoli dal PCB del nuovo processo):
+*   **Registro Base (o Registro di Rilocazione):** Contiene il più piccolo indirizzo fisico di RAM assegnato al processo corrente (nell'esempio dell'albergo, `400`).
+*   **Registro Limite:** Contiene la **dimensione** (lunghezza) dello spazio di memoria assegnato al processo (nell'esempio, `20` stanze).
+
+Ad ogni accesso in memoria richiesto dalla CPU con un indirizzo logico `L`, la MMU esegue automaticamente due operazioni in un solo ciclo hardware:
+1.  **Controllo di protezione:** Verifica che `0 ≤ L < Limite`. Se l'indirizzo logico è negativo o maggiore/uguale al `Limite`, la MMU blocca l'accesso e genera immediatamente un'eccezione hardware (**Trap** di violazione di memoria / *Segmentation Fault*): il Sistema Operativo interviene e termina il processo colpevole!
+2.  **Traduzione (Rilocazione):** Se il controllo riesce, la MMU somma il Registro Base:
+    **`Indirizzo Fisico = Base + Indirizzo Logico`**
+
+<MmuBaseLimite />
+
+#### 4. Sicurezza dei Registri della MMU
+Chi può modificare i valori dei registri *Base* e *Limite*? **Esclusivamente il Sistema Operativo in Modalità Riservata (Kernel Mode)** tramite istruzioni privilegiate! Se un processo utente potesse modificare il proprio Registro Limite, potrebbe facilmente invadere tutta la RAM e prendere il controllo del computer.
+
+| Aspetto | Indirizzo Logico | Indirizzo Fisico |
+| :--- | :--- | :--- |
+| **Chi lo vede?** | Il programma utente e la CPU | I banchi fisici della RAM |
+| **Punto di partenza** | Parte sempre da `0` per ogni processo | Dipende da dove il SO carica il processo |
+| **Chi fa la traduzione?** | — | La **MMU** (via hardware) |
+
+:::tip[Idea chiave]
+La separazione tra **indirizzo logico** (visto dal programma, sempre da `0`) e **indirizzo fisico** (reale in RAM) è il pilastro della gestione moderna della memoria: la **MMU** li traduce al volo e protegge i processi controllando `Logico < Limite`.
+:::
+
+:::caution[Errore tipico in verifica]
+Attenzione al significato del **Registro Limite**: nella formulazione standard indica la **dimensione** dell'area (non l'indirizzo finale assoluto!). Quindi l'indirizzo logico `L` è valido se `0 ≤ L < Limite`, e l'indirizzo fisico massimo raggiungibile è **`Base + Limite − 1`** (es. `Base = 14.000`, `Limite = 1.000` → celle valide da `14.000` a `14.999`).
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Un processo ha <code>Base = 8.000</code> e <code>Limite = 2.500</code>. Se la CPU genera l'indirizzo logico <code>1.200</code>, quale indirizzo fisico viene letto in RAM?</summary>
+  <p>Controllo: <code>1.200 &lt; 2.500</code> (valido!). Traduzione: <code>8.000 + 1.200 = <strong>9.200</strong></code>.</p>
+</details>
+
+<details>
+  <summary><strong>2. Applicazione:</strong> Con gli stessi registri (<code>Base = 8.000</code>, <code>Limite = 2.500</code>), cosa accade se la CPU genera l'indirizzo logico <code>2.600</code>?</summary>
+  <p>Poiché <code>2.600 ≥ 2.500</code>, la MMU rileva una <strong>violazione di protezione</strong>, blocca l'accesso e invia una <strong>Trap</strong> al Sistema Operativo che termina il processo.</p>
+</details>
+
+<details>
+  <summary><strong>3. Vero o Falso:</strong> I registri Base e Limite possono essere modificati da qualsiasi programma utente per richiedere più memoria.</summary>
+  <p><strong>Falso.</strong> Possono essere modificati <strong>solo dal Kernel in Modalità Riservata</strong>; altrimenti cadrebbe l'intera protezione della memoria.</p>
+</details>
+
+---
+
+### Sintesi
+
+*   **Spazio Logico vs Fisico:** Ogni processo opera su indirizzi logici privati (da `0` a `Limite − 1`), indipendenti dalla sua reale posizione in RAM.
+*   **MMU:** Componente hardware che traduce ogni indirizzo logico in fisico in tempo reale.
+*   **Protezione hardware:** Il controllo `0 ≤ Logico < Limite` impedisce a un processo di invadere la memoria del SO o di altri processi, scatenando una *Trap* in caso di errore.
+*   **Privilegi:** Solo il Sistema Operativo (in Kernel Mode) aggiorna i registri *Base* e *Limite* a ogni cambio di contesto.
+
+---
+
+### Glossario
+
+*   **Indirizzo Logico (Virtuale):** Indirizzo di memoria generato dalla CPU dal punto di vista del singolo processo, indipendente dalla collocazione fisica in RAM.
+*   **Indirizzo Fisico:** Indirizzo effettivo di una cella nella memoria centrale RAM.
+*   **MMU (Memory Management Unit):** Dispositivo hardware che esegue la traduzione dinamica da indirizzi logici a indirizzi fisici e verifica i diritti di accesso.
+*   **Registro Base (di Rilocazione):** Registro della MMU che contiene l'indirizzo fisico iniziale assegnato al processo in esecuzione.
+*   **Registro Limite:** Registro della MMU che memorizza la lunghezza dello spazio di memoria concesso al processo per controllare che nessun accesso esca dai confini consentiti.

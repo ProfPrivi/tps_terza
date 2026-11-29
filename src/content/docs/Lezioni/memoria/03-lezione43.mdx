@@ -1,0 +1,94 @@
+---
+title: "4.3 Multiprogrammazione e allocazione contigua della memoria"
+description: "Partizioni fisse e variabili, frammentazione interna ed esterna, politiche First-Fit, Best-Fit e Worst-Fit, compattazione e swapping."
+---
+import SimulatoreAllocazioneRAM from '/src/components/interattivi/SimulatoreAllocazioneRAM.astro';
+
+### Introduzione
+
+Nei sistemi multiprogrammati il Sistema Operativo deve suddividere la memoria RAM libera tra tutti i processi pronti per essere eseguiti. Il modo storicamente più diretto per farlo è l'**allocazione contigua**: a ogni processo viene assegnato un unico blocco continuo (senza interruzioni) di celle di memoria fisica.
+
+Questa tecnica apparentemente semplice nasconde però un nemico insidioso chiamato **frammentazione**, che può impedire di avviare nuovi programmi anche quando la RAM libera complessiva sarebbe più che sufficiente! In questa lezione analizzeremo le strategie a **partizioni fisse** e **partizioni variabili**, i tre algoritmi di scelta dei buchi (*First-Fit*, *Best-Fit*, *Worst-Fit*) e il rimedio della **compattazione**.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Allocazione a Partizioni Fisse (Statiche) e Frammentazione Interna
+Nelle prime versioni dei sistemi multiprogrammati, la memoria utente veniva divisa all'avvio del computer in un numero prefissato di **partizioni di dimensione fissa** (es. una partizione da 100 KB, una da 300 KB, una da 500 KB).
+*   Quando arriva un processo, il SO lo inserisce in una partizione libera abbastanza grande da contenerlo.
+*   **Limiti gravi:**
+    *   Il *grado di multiprogrammazione* è rigidamente limitato dal numero di partizioni.
+    *   **Frammentazione Interna:** Se un processo da `180 KB` viene inserito in una partizione fissa da `300 KB`, i restanti **`120 KB` all'interno della partizione restano sprecati** e nessun altro processo può usarli!
+
+*Metafora didattica:* È come un parcheggio con soli stalli disegnati enormi per autobus: se ci parcheggi una piccola utilitaria, metà dello stallo resta vuoto ma nessun'altra auto può entrarci (**frammentazione interna**).
+
+#### 2. Allocazione a Partizioni Variabili (Dinamiche) e Frammentazione Esterna
+Per eliminare lo spreco dentro le partizioni, i SO sono passati alle **partizioni variabili**: all'inizio tutta la RAM utente è un unico grande spazio libero. Ogni volta che arriva un processo, il SO ritaglia una partizione **esattamente grande quanto basta** per quel processo.
+*   All'inizio funziona benissimo, ma man mano che i processi nascono, terminano e liberano il loro spazio, la RAM si riempie di tanti piccoli spazi liberi non adiacenti chiamati **buchi (*holes*)**.
+*   **Frammentazione Esterna:** Arriva il momento in cui la **somma** dei buchi liberi sarebbe sufficiente per un nuovo processo (es. `100 KB + 100 KB = 200 KB`), ma **nessun singolo buco contiguo** raggiunge i `150 KB` richiesti! La memoria è sprecata *fuori* dalle partizioni assegnate.
+
+#### 3. Le Politiche di Allocazione: First-Fit, Best-Fit e Worst-Fit
+Quando in RAM sono presenti più buchi liberi abbastanza grandi per ospitare un nuovo processo, quale buco sceglie il Sistema Operativo? Esistono tre strategie classiche:
+
+| Politica | Regola di scelta | Pregi | Difetti |
+| :--- | :--- | :--- | :--- |
+| **First-Fit** | Sceglie il **primo** buco abbastanza grande incontrato scorrendo la RAM dall'inizio. | **Velocissimo** nella ricerca; buone prestazioni generali. | Tende ad accumulare piccoli buchi nella parte iniziale della RAM. |
+| **Best-Fit** | Scorre tutti i buchi e sceglie il **più piccolo** tra quelli sufficienti (minimizza lo scarto). | Preserva i buchi grandi per i processi più pesanti. | Più lento; lascia tantissimi **micro-buchi inutilizzabili**. |
+| **Worst-Fit** | Scorre tutti i buchi e sceglie il **più grande** disponibile. | Lo scarto lasciato resta spesso abbastanza grande da essere riutilizzato. | Distrugge subito i blocchi grandi, impedendo poi di caricare processi pesanti. |
+
+#### 4. La Compattazione e lo Swapping
+Come si combatte la frammentazione esterna nell'allocazione contigua?
+1.  **Fusione dei buchi adiacenti:** Quando un processo termina accanto a uno spazio già libero, il SO fonde immediatamente i due spazi in un unico buco più grande.
+2.  **Compattazione (*Compaction*):** Il SO sospende momentaneamente l'esecuzione e **sposta fisicamente tutti i processi** verso un estremo della RAM per riunire tutti i buchi sparsi in un unico grande blocco libero contiguo.
+    *   *Requisito fondamentale:* La compattazione è possibile **solo** se il sistema usa la **rilocazione dinamica** (MMU), perché gli indirizzi fisici di tutti i processi spostati cambiano!
+    *   *Difetto:* Spostare centinaia di megabyte in RAM è un'operazione molto lenta e costosa.
+3.  **Swapping:** Spostare provvisoriamente un processo intero inattivo dalla RAM all'area di swap su disco (*swap-out*) per far posto a un processo urgente, e ricaricarlo più tardi (*swap-in*).
+
+<SimulatoreAllocazioneRAM />
+
+:::tip[Idea chiave]
+Nell'allocazione contigua **non si scappa dalla frammentazione**: le partizioni *fisse* causano **frammentazione interna** (spreco dentro la partizione); le partizioni *variabili* causano **frammentazione esterna** (tanti piccoli buchi sparsi tra i processi).
+:::
+
+:::caution[Errore tipico in verifica]
+Non confondere **frammentazione interna** ed **esterna**:
+* **Interna** = memoria assegnata a un processo ma inutilizzata *dentro* la sua partizione (es. processo da 60 KB in una partizione fissa da 100 KB → 40 KB sprecati).
+* **Esterna** = memoria *libera* fuori dai processi, ma spezzettata in buchi troppo piccoli per essere assegnata contiguamente!
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Abbiamo tre buchi liberi da <code>100 KB</code>, <code>500 KB</code> e <code>200 KB</code> (in quest'ordine). Arriva un processo da <code>180 KB</code>: quale buco sceglie <em>First-Fit</em>, quale <em>Best-Fit</em> e quale <em>Worst-Fit</em>?</summary>
+  <p><strong>First-Fit:</strong> sceglie il <code>500 KB</code> (il primo ≥ 180). <strong>Best-Fit:</strong> sceglie il <code>200 KB</code> (scarto minimo di 20 KB). <strong>Worst-Fit:</strong> sceglie il <code>500 KB</code> (il più grande disponibile).</p>
+</details>
+
+<details>
+  <summary><strong>2. Domanda rapida:</strong> Quale tipo di rilocazione è indispensabile affinché il Sistema Operativo possa eseguire la <em>compattazione</em> della RAM?</summary>
+  <p>La <strong>rilocazione dinamica</strong> (<em>Execution-Time Binding</em> via MMU), poiché i processi vengono spostati in nuovi indirizzi fisici mentre sono già in vita.</p>
+</details>
+
+<details>
+  <summary><strong>3. Vero o Falso:</strong> L'algoritmo <em>Best-Fit</em> elimina completamente il problema della frammentazione esterna.</summary>
+  <p><strong>Falso.</strong> Anzi, spesso peggiora la frammentazione esterna perché tende a lasciare dietro di sé tantissimi "ritagli" minuscoli troppo piccoli per qualsiasi nuovo processo.</p>
+</details>
+
+---
+
+### Sintesi
+
+*   **Partizioni fisse:** Semplici ma rigide; generano **frammentazione interna** e limitano il grado di multiprogrammazione.
+*   **Partizioni variabili:** Assegnano memoria su misura, eliminando lo spreco interno ma generando nel tempo **frammentazione esterna** (buchi sparsi).
+*   **Politiche di scelta:** *First-Fit* (più veloce), *Best-Fit* (minor scarto, ma crea micro-buchi) e *Worst-Fit* (sceglie il buco più ampio).
+*   **Compattazione:** Riunisce tutti i buchi spostando i processi (richiede rilocazione dinamica), ma è lenta; questo limite spingerà verso l'allocazione **non contigua** (la Paginazione!).
+
+---
+
+### Glossario
+
+*   **Allocazione contigua:** Tecnica di gestione della memoria in cui l'intero spazio di un processo è collocato in un unico blocco continuo di indirizzi fisici.
+*   **Frammentazione interna:** Spazio di memoria allocato a una partizione (o pagina) ma rimasto inutilizzato dal processo che la occupa.
+*   **Frammentazione esterna:** Memoria libera complessivamente sufficiente a ospitare un processo, ma suddivisa in tanti buchi non contigui troppo piccoli per contenerlo.
+*   **First-Fit / Best-Fit / Worst-Fit:** Algoritmi con cui il SO sceglie in quale buco libero allocare un nuovo processo nelle partizioni variabili.
+*   **Compattazione:** Operazione di riordino della RAM che sposta i processi attivi per fondere tutti i buchi liberi in un'unica area contigua.

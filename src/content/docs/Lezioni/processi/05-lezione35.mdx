@@ -1,0 +1,104 @@
+---
+title: "3.5 Schedulazione dei processi e criteri di valutazione"
+description: "Scheduler a lungo, medio e breve termine, Dispatcher, politiche preemptive vs non-preemptive e metriche prestazionali di valutazione."
+---
+import LivelliSchedulerCode from '/src/components/diagrammi/LivelliSchedulerCode.astro';
+
+### Introduzione
+
+Nei sistemi multiprogrammati ci sono quasi sempre più processi pronti nella *Ready Queue* rispetto ai core CPU fisicamente disponibili. Ogni pochi millisecondi il Sistema Operativo deve prendere una decisione fondamentale: **a quale processo pronto conviene dare la CPU adesso?**
+
+Questa attività decisionale si chiama **schedulazione (scheduling)** ed è affidata a moduli specializzati del Kernel chiamati **scheduler**. Prima di analizzare i singoli algoritmi nella prossima lezione, dobbiamo capire come collaborano i diversi livelli di scheduler, cosa distingue una politica *preemptive* da una *non-preemptive* e quali metriche matematiche usiamo per giudicare se uno scheduler sta lavorando bene o male.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. I Tre Livelli di Scheduler
+Il Sistema Operativo non decide tutto in un solo punto, ma suddivide il controllo dei processi su tre orizzonti temporali distinti:
+
+1.  **Scheduler a Lungo Termine (*Job Scheduler*):** Decide quali nuovi programmi presenti su disco possono essere caricati in RAM ed entrare nella *Ready Queue*. Controlla quindi il **grado di multiprogrammazione** e cerca di mantenere in memoria un buon equilibrio tra processi *CPU-bound* (calcolatori) e processi *I/O-bound* (interattivi). Interviene raramente (ogni secondi o minuti).
+2.  **Scheduler a Medio Termine (*Swapper*):** Interviene quando la RAM è sovraccarica o troppi processi competono per la memoria. Rimuove temporaneamente alcuni processi dalla RAM spostandoli su disco (*swap-out*) e li ricarica in seguito (*swap-in*) per migliorare le prestazioni complessive.
+3.  **Scheduler a Breve Termine (*CPU Scheduler*):** È il cuore della schedulazione. Seleziona uno tra i processi pronti in *Ready Queue* a cui assegnare subito la CPU. Interviene **continuamente** (anche decine o centinaia di volte al secondo!) e per questo deve essere estremamente semplice e velocissimo.
+
+#### 2. Il Dispatcher e la Latenza di Dispatch
+Mentre lo *scheduler a breve termine* **sceglie** il processo vincente, il **Dispatcher** è il componente che **esegue operativamente** il passaggio di consegne compiendo tre azioni:
+*   Esegue il *Context Switch* (salva il vecchio PCB e carica il nuovo).
+*   Commuta la CPU dalla Modalità Riservata alla Modalità Utente.
+*   Salta all'indirizzo esatto del Program Counter del nuovo processo per riprenderne l'esecuzione.
+
+Il tempo impiegato dal dispatcher per fermare un processo e far partire l'altro si chiama **Dispatch Latency** (latenza di dispatch) e deve essere il più breve possibile.
+
+<LivelliSchedulerCode />
+
+#### 3. Politiche Preemptive vs Non-Preemptive
+Quando scatta una decisione di scheduling della CPU? Esistono quattro circostanze tipiche:
+1. Un processo passa da *Running* a *Waiting* (richiesta I/O).
+2. Un processo passa da *Running* a *Terminated* (fine esecuzione).
+3. Un processo passa da *Running* a *Ready* (es. scadenza del *time slice* del timer).
+4. Un processo passa da *Waiting* a *Ready* (es. completamento I/O di un processo a priorità più alta).
+
+Da questi quattro casi nasce una distinzione fondamentale:
+*   **Scheduling Non-Preemptive (Cooperativo / Senza prelazione):** Lo scheduler interviene **solo nei casi 1 e 2**. Una volta ottenuta la CPU, il processo la tiene finché non termina o non si ferma volontariamente per I/O. È semplice, ma inadatto ai sistemi interattivi moderni (un programma CPU-bound può bloccare gli altri).
+*   **Scheduling Preemptive (Con prelazione):** Lo scheduler può intervenire in **tutti e 4 i casi**, sottraendo forzatamente la CPU a un processo ancora in esecuzione (es. allo scadere del quantum o all'arrivo di un processo più urgente). Garantisce reattività, ma richiede un'attenta sincronizzazione per evitare incongruenze nei dati condivisi.
+
+#### 4. I Criteri (Metriche) di Valutazione dello Scheduling
+Come stabiliamo se un algoritmo di scheduling è migliore di un altro? Si misurano cinque parametri principali:
+
+| Metrica | Definizione | Obiettivo |
+| :--- | :--- | :---: |
+| **Utilizzo della CPU** | Percentuale di tempo in cui la CPU esegue lavoro utile (0% – 100%). | **Massimizzare** |
+| **Throughput** | Numero di processi completati nell'unità di tempo (es. processi al secondo). | **Massimizzare** |
+| **Turnaround Time (TT)** | Tempo totale trascorso dall'arrivo del processo nel sistema al suo completamento (`Fine − Arrivo`). | **Minimizzare** |
+| **Waiting Time (WT)** | Somma di tutto il tempo che il processo trascorre in attesa nella *Ready Queue* (`TT − CPU Burst`). | **Minimizzare** |
+| **Response Time (RT)** | Tempo che intercorre tra la sottomissione di una richiesta e la **prima risposta** prodotta (cruciale per sistemi interattivi!). | **Minimizzare** |
+
+*Nota importante:* Un singolo algoritmo non riesce quasi mai a ottimizzare tutte e cinque le metriche contemporaneamente! Ad esempio, un server di calcolo batch preferisce massimizzare il *Throughput*, mentre il sistema operativo di uno smartphone o PC privilegia la minimizzazione del *Response Time* per sembrare sempre fluido all'utente.
+
+:::tip[Idea chiave]
+Lo **scheduler a breve termine** decide *chi* prende la CPU, il **dispatcher** gliela consegna fisicamente. Nei sistemi interattivi moderni la schedulazione è sempre **preemptive** per ottimizzare il **Response Time**!
+:::
+
+:::caution[Errore tipico in verifica]
+Non confondere **Turnaround Time** e **Waiting Time**!
+* Il **Turnaround Time (TT)** include *tutto* (tempo di attesa + tempo di esecuzione effettiva sulla CPU: `Fine − Arrivo`).
+* Il **Waiting Time (WT)** conta **solo** il tempo passato fermo ad aspettare nella *Ready Queue* (`TT − CPU Burst`).
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Quale dei tre livelli di scheduler viene eseguito più frequentemente (ogni pochi millisecondi) e quale controlla invece il grado di multiprogrammazione?</summary>
+  <p>Lo <strong>scheduler a breve termine (CPU scheduler)</strong> gira ogni pochi millisecondi; lo <strong>scheduler a lungo termine</strong> controlla il grado di multiprogrammazione decidendo quali job ammettere in RAM.</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> In uno scheduling di tipo <em>non-preemptive</em> il Sistema Operativo può interrompere forzatamente un processo allo scadere del suo quanto di tempo.</summary>
+  <p><strong>Falso.</strong> L'interruzione forzata allo scadere del quantum è la caratteristica tipica dello scheduling <strong>preemptive</strong> (con prelazione).</p>
+</details>
+
+<details>
+  <summary><strong>3. Applicazione:</strong> Un processo arriva all'istante <code>t = 2 ms</code>, richiede <code>5 ms</code> di CPU e termina all'istante <code>t = 11 ms</code>. Quanto valgono il suo Turnaround Time (TT) e il suo Waiting Time (WT)?</summary>
+  <p><strong>TT</strong> = Fine − Arrivo = 11 − 2 = <strong>9 ms</strong>. <strong>WT</strong> = TT − CPU Burst = 9 − 5 = <strong>4 ms</strong> di attesa in coda.</p>
+</details>
+
+---
+
+### Sintesi
+
+*   **Tre livelli di scheduler:** *Lungo termine* (ammissione in RAM), *Medio termine* (swapping RAM ↔ Disco) e *Breve termine* (scelta rapida del processo per la CPU).
+*   **Dispatcher:** Modulo che attua la scelta dello scheduler effettuando il Context Switch e passando in modalità utente.
+*   **Preemptive vs Non-Preemptive:** La prelazione consente al SO di revocare la CPU a un processo in corso per garantire reattività ed equità.
+*   **Metriche di valutazione:** Si cerca di massimizzare *Utilizzo CPU* e *Throughput* e di minimizzare *Turnaround Time*, *Waiting Time* e *Response Time*.
+
+---
+
+### Glossario
+
+*   **Scheduler a breve termine (CPU Scheduler):** Componente del SO che seleziona dalla *Ready Queue* il prossimo processo da mandare sulla CPU.
+*   **Dispatcher:** Modulo del Kernel che effettua fisicamente il cambio di contesto e cede il controllo della CPU al processo scelto dallo scheduler.
+*   **Preemptive (Con prelazione):** Politica di scheduling in cui il SO può sospendere forzatamente un processo *Running* prima che termini o richieda I/O.
+*   **Throughput:** Quantità di processi portati a termine dal sistema nell'unità di tempo.
+*   **Turnaround Time (TT):** Intervallo di tempo complessivo tra l'ingresso di un processo nel sistema e la sua terminazione.
+*   **Waiting Time (WT):** Tempo totale che un processo trascorre in attesa nella *Ready Queue* prima di completare la propria esecuzione.
+*   **Response Time (RT):** Intervallo tra l'invio di una richiesta e il primo istante in cui il processo produce una risposta all'utente.

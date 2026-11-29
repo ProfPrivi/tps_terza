@@ -1,0 +1,195 @@
+---
+---
+<div class="widget-lim not-content no-print" data-widget="ram-alloc">
+  <div class="widget-header">
+    <p class="widget-title">Lavagna Interattiva: Allocazione Contigua, Frammentazione Esterna e Compattazione</p>
+    <span class="widget-badge">First-Fit · Best-Fit · Worst-Fit</span>
+  </div>
+
+  <div class="ra-controls">
+    <span class="ra-lbl">Politica:</span>
+    <button type="button" class="widget-btn active" data-pol="FIRST">First-Fit</button>
+    <button type="button" class="widget-btn" data-pol="BEST">Best-Fit</button>
+    <button type="button" class="widget-btn" data-pol="WORST">Worst-Fit</button>
+    <button type="button" class="widget-btn primary" data-act="add">Alloca Processo (+120 KB)</button>
+    <button type="button" class="widget-btn" data-act="compact">Compatta RAM</button>
+    <button type="button" class="widget-btn" data-act="reset">Reset scenario</button>
+  </div>
+
+  <div class="ra-msg" data-role="msg"></div>
+
+  <div class="ra-ram" data-role="ram"></div>
+
+  <div class="ra-hint">Clicca su un processo occupato nella barra RAM per terminarlo e creare un "buco" libero!</div>
+</div>
+
+<style>
+  .ra-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.85rem;
+  }
+  .ra-lbl { font-size: 0.88rem; font-weight: 700; color: var(--diag-muted); }
+  .ra-msg {
+    background: var(--diag-surface);
+    border-left: 4px solid var(--diag-accent);
+    border-radius: 8px;
+    padding: 0.65rem 0.9rem;
+    margin-bottom: 0.9rem;
+    font-size: 0.93rem;
+  }
+  .ra-ram {
+    display: flex;
+    width: 100%;
+    min-height: 76px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid var(--diag-border);
+    background: var(--diag-bg);
+  }
+  :global(.ra-seg) {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 0.35rem 0.2rem;
+    font-size: 0.8rem;
+    font-weight: 800;
+    border-right: 1px solid rgba(0, 0, 0, 0.25);
+    text-align: center;
+    transition: all 0.2s ease;
+  }
+  :global(.ra-seg.os) { background: #334155; color: #f8fafc; }
+  :global(.ra-seg.free) { background: var(--diag-surface); color: var(--diag-muted); border: 1px dashed var(--diag-border); }
+  :global(.ra-seg.proc) { cursor: pointer; }
+  :global(.ra-seg.proc:hover) { filter: brightness(1.1); }
+  .ra-hint {
+    margin-top: 0.6rem;
+    font-size: 0.85rem;
+    color: var(--diag-muted);
+    font-style: italic;
+  }
+</style>
+
+<script>
+  document.querySelectorAll('[data-widget="ram-alloc"]').forEach((root) => {
+    const TOTAL = 1000;
+    type Seg = { type: 'os' | 'proc' | 'free'; label: string; size: number; color?: string };
+
+    const colors = ['#38bdf8', '#34d399', '#fbbf24', '#c084fc', '#fb7185', '#2dd4bf'];
+    let policy = 'FIRST';
+    let nextId = 4;
+    let segments: Seg[] = [];
+
+    const msgEl = root.querySelector('[data-role="msg"]') as HTMLElement;
+    const ramEl = root.querySelector('[data-role="ram"]') as HTMLElement;
+    const polBtns = Array.from(root.querySelectorAll('[data-pol]')) as HTMLButtonElement[];
+
+    function init() {
+      nextId = 4;
+      // Scenario classico con 3 buchi di dimensioni diverse: 140 KB, 220 KB, 160 KB (totale libero 520 KB)
+      segments = [
+        { type: 'os', label: 'SO', size: 120 },
+        { type: 'free', label: 'Libero', size: 140 },
+        { type: 'proc', label: 'P1', size: 160, color: colors[0] },
+        { type: 'free', label: 'Libero', size: 220 },
+        { type: 'proc', label: 'P2', size: 200, color: colors[1] },
+        { type: 'free', label: 'Libero', size: 160 },
+      ];
+      msgEl.innerHTML = 'Scenario pronto con <strong>3 buchi liberi</strong> (140 KB, 220 KB, 160 KB). Scegli una politica e premi <strong>Alloca Processo (+120 KB)</strong> per osservare dove viene inserito!';
+      render();
+    }
+
+    function mergeFree() {
+      const merged: Seg[] = [];
+      for (const s of segments) {
+        if (s.size <= 0) continue;
+        const last = merged[merged.length - 1];
+        if (last && last.type === 'free' && s.type === 'free') {
+          last.size += s.size;
+        } else {
+          merged.push({ ...s });
+        }
+      }
+      segments = merged;
+    }
+
+    function render() {
+      mergeFree();
+      ramEl.innerHTML = '';
+      segments.forEach((s, idx) => {
+        const div = document.createElement('div');
+        div.className = `ra-seg ${s.type}`;
+        div.style.width = `${(s.size / TOTAL) * 100}%`;
+        if (s.type === 'proc' && s.color) {
+          div.style.background = s.color;
+          div.style.color = '#071824';
+          div.title = 'Clicca per terminare e liberare memoria';
+          div.addEventListener('click', () => {
+            const name = s.label;
+            segments[idx] = { type: 'free', label: 'Libero', size: s.size };
+            mergeFree();
+            msgEl.innerHTML = `Processo <strong>${name}</strong> terminato: i suoi ${s.size} KB tornano liberi (buchi adiacenti fusi automaticamente).`;
+            render();
+          });
+        }
+        div.innerHTML = `<span>${s.label}</span><small>${s.size} KB</small>`;
+        ramEl.appendChild(div);
+      });
+    }
+
+    function allocate(req: number) {
+      let chosen = -1;
+      segments.forEach((s, i) => {
+        if (s.type !== 'free' || s.size < req) return;
+        if (chosen === -1) { chosen = i; return; }
+        if (policy === 'FIRST') return;
+        if (policy === 'BEST' && s.size < segments[chosen].size) chosen = i;
+        if (policy === 'WORST' && s.size > segments[chosen].size) chosen = i;
+      });
+
+      const totalFree = segments.filter((s) => s.type === 'free').reduce((a, b) => a + b.size, 0);
+
+      if (chosen === -1) {
+        if (totalFree >= req) {
+          msgEl.innerHTML = `<strong style="color:var(--diag-rose)">FRAMMENTAZIONE ESTERNA!</strong> Ci sono <strong>${totalFree} KB liberi totali</strong>, ma nessuno dei singoli buchi raggiunge ${req} KB! Premi <strong>Compatta RAM</strong> per unirli.`;
+        } else {
+          msgEl.innerHTML = `<strong style="color:var(--diag-rose)">Memoria esaurita:</strong> restano solo ${totalFree} KB liberi. Clicca su un processo per liberarlo!`;
+        }
+        return;
+      }
+
+      const holeSize = segments[chosen].size;
+      const pname = `P${nextId++}`;
+      const col = colors[(nextId - 2) % colors.length];
+      const rem = holeSize - req;
+      const replacement: Seg[] = [{ type: 'proc', label: pname, size: req, color: col }];
+      if (rem > 0) replacement.push({ type: 'free', label: 'Libero', size: rem });
+      segments.splice(chosen, 1, ...replacement);
+
+      msgEl.innerHTML = `<strong>${policy}-Fit:</strong> allocato <strong>${pname} (${req} KB)</strong> nel buco da ${holeSize} KB (residuo: ${rem} KB).`;
+      render();
+    }
+
+    polBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        policy = b.dataset.pol || 'FIRST';
+        polBtns.forEach((x) => x.classList.toggle('active', x === b));
+      });
+    });
+
+    root.querySelector('[data-act="add"]')?.addEventListener('click', () => allocate(120));
+    root.querySelector('[data-act="compact"]')?.addEventListener('click', () => {
+      const used = segments.filter((s) => s.type !== 'free');
+      const freeTot = segments.filter((s) => s.type === 'free').reduce((a, b) => a + b.size, 0);
+      segments = [...used, ...(freeTot > 0 ? [{ type: 'free' as const, label: 'Libero', size: freeTot }] : [])];
+      msgEl.innerHTML = `<strong>Compattazione eseguita!</strong> Tutti i processi sono stati spostati contiguamente creando un unico blocco libero da <strong>${freeTot} KB</strong>.`;
+      render();
+    });
+    root.querySelector('[data-act="reset"]')?.addEventListener('click', init);
+
+    init();
+  });
+</script>

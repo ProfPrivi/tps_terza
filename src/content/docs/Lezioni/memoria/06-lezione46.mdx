@@ -1,0 +1,101 @@
+---
+title: "4.6 Gestione e rimpiazzamento delle pagine nella memoria virtuale"
+description: "Algoritmi di rimpiazzamento delle pagine (FIFO e Anomalia di Belady, Ottimo, LRU, Second Chance / Clock) e modello del Working Set."
+---
+import SimulatorePageReplacement from '/src/components/interattivi/SimulatorePageReplacement.astro';
+
+### Introduzione
+
+Nella lezione precedente abbiamo seguito passo dopo passo la gestione di un *Page Fault*: quando una pagina richiesta manca in RAM, il Sistema Operativo la preleva dal disco e la copia in un frame libero. Ma cosa succede quando **tutti i frame fisici della RAM sono già occupati**?
+
+Il Sistema Operativo deve scegliere una pagina attualmente residente in RAM — chiamata **pagina vittima** — da rimuovere (scrivendola prima su disco solo se il suo *dirty bit* è a `1`) per far posto alla nuova pagina! Scegliere male la vittima significa buttar fuori una pagina che servirà di nuovo tra un microsecondo, scatenando una cascata di *Page Fault*. In questa lezione confronteremo i principali **algoritmi di rimpiazzamento delle pagine** e introdurremo il concetto di **Working Set**.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. FIFO (*First-In, First-Out*) e l'Anomalia di Belady
+È l'algoritmo più semplice: il Sistema Operativo tiene traccia dell'ordine di ingresso delle pagine in RAM mediante una coda FIFO e, quando serve spazio, **rimuove la pagina caricata da più tempo** (la più "vecchia").
+*   **Pregio:** Facilissimo da implementare (basta una semplice coda circolare).
+*   **Difetto:** Una pagina caricata all'avvio del programma potrebbe essere la pagina più usata di tutte (es. il menu principale o un ciclo attivo)! Eliminarla solo perché è entrata per prima causa un immediato *Page Fault* subito dopo.
+*   **L'Anomalia di Belady:** Intuitivamente penseremmo che aumentare la RAM (più frame disponibili) riduca sempre il numero di *Page Fault*. Invece, nel 1969 László Belady scoprì che con **FIFO** esistono particolari sequenze di richieste (come `1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5`) in cui passando da **3 frame** a **4 frame** il numero di Page Fault addirittura **aumenta** (da 9 a 10)!
+
+#### 2. Algoritmo Ottimo (OPT / di Belady)
+Qual sarebbe la scelta matematicamente migliore in assoluto? L'algoritmo **Ottimo (OPT)** rimuove la pagina che **non verrà più utilizzata per il periodo di tempo più lungo nel futuro** (o che non verrà mai più usata).
+*   **Pregio:** Garantisce il **numero minimo assoluto di Page Fault** possibile e non soffre mai dell'Anomalia di Belady.
+*   **Limite reale:** Esattamente come SJF nello scheduling della CPU, richiede di **conoscere il futuro**! Non può quindi essere implementato nei SO reali, ma funge da **metro di paragone (benchmark)** per misurare quanto si avvicinano all'ideale gli algoritmi reali.
+
+#### 3. LRU (*Least Recently Used*) — Il più fedele alla località
+Non potendo guardare nel futuro come l'Ottimo, l'algoritmo **LRU** guarda nel **passato recente** sfruttando il principio di località temporale: sceglie come vittima la pagina **che non viene utilizzata da più tempo**.
+*   **Pregio:** Ottime prestazioni (molto vicine all'Ottimo!) e **immune dall'Anomalia di Belady**.
+*   **Limite pratico:** Registrare l'istante esatto di ultimo utilizzo di ogni pagina a ogni singolo accesso in memoria richiede supporto hardware costoso (contatori o stack aggiornati ad ogni istruzione).
+
+<SimulatorePageReplacement />
+
+#### 4. Algoritmo Second Chance (Seconda Opportunità / *Clock*)
+Poiché LRU puro è costoso da realizzare in hardware, i Sistemi Operativi reali usano un'approssimazione ingegnosissima ed economica chiamata **Second Chance** (o algoritmo dell'**Orologio / Clock**), basata su un singolo **bit di riferimento (`R`)** nella Page Table che l'hardware imposta a `1` ogni volta che la pagina viene letta o scritta:
+1.  I frame vengono immaginati disposti in cerchio come le ore di un orologio, con una **lancetta** che punta alla pagina candidata.
+2.  Quando serve un frame, il SO controlla il bit `R` della pagina puntata dalla lancetta:
+    *   Se **`R = 0`**: la pagina non è stata usata di recente → viene **scelta come vittima** e sostituita!
+    *   Se **`R = 1`**: la pagina è stata usata di recente → le si concede una **"seconda opportunità"**! Il SO azzera il suo bit (`R = 0`), sposta la lancetta al frame successivo e continua la ricerca.
+3.  Se tutte le pagine avevano `R = 1`, al secondo giro della lancetta la prima incontrata avrà ora `R = 0` e verrà sostituita (degradando in modo sicuro a FIFO).
+
+#### 5. Allocazione dei Frame e Modello del *Working Set*
+Oltre a scegliere *quale* pagina sostituire, il Sistema Operativo deve decidere **quanti frame assegnare** a ciascun processo per evitare il *Thrashing*.
+Il modello teorico più celebre è il **Working Set** (insieme di lavoro): osservando una finestra temporale recente di accessi (detta `Δ`), il *Working Set* di un processo è l'**insieme delle pagine distinte a cui quel processo ha avuto accesso in quella finestra**.
+*   Se il Sistema Operativo garantisce a ogni processo un numero di frame almeno pari alla dimensione del suo *Working Set*, il processo gira fluidamente quasi senza *Page Fault*.
+*   Se la somma dei *Working Set* di tutti i processi attivi supera la RAM fisica totale disponibile, il SO sa in anticipo che sta per iniziare il **Thrashing** e sospende temporaneamente uno dei processi su disco!
+
+| Algoritmo | Criterio di scelta della vittima | Anomalia di Belady? | Uso nei SO reali |
+| :--- | :--- | :---: | :--- |
+| **FIFO** | Pagina caricata in RAM da più tempo | **Sì** | Raramente (poco efficiente) |
+| **Ottimo (OPT)** | Pagina usata più tardi nel futuro | No | Impossibile (solo benchmark teorico) |
+| **LRU** | Pagina non utilizzata da più tempo | No | Costoso in forma pura |
+| **Second Chance / Clock** | Prima pagina con bit di riferimento `R = 0` | No | **Molto diffuso** (ottima approssimazione di LRU) |
+
+:::tip[Idea chiave]
+Quando la RAM è piena, il rimpiazzamento delle pagine bilancia **intelligenza** e **semplicità hardware**: **OPT** è l'ideale teorico, **LRU** è il miglior criterio pratico basato sul passato, e **Clock (Second Chance)** lo approssima con un solo bit `R` per frame!
+:::
+
+:::caution[Errore tipico in verifica]
+Non confondere **FIFO** con **LRU** durante la compilazione di una tabella di simulazione!
+* Quando una pagina è già in RAM (**Hit**), in **FIFO** la sua "età" **NON si azzera** (conta solo quando è entrata!).
+* In **LRU**, invece, un **Hit** rende quella pagina la **più recentemente usata**, salvandola dallo scarto!
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Che cos'è l'<em>Anomalia di Belady</em> e in quale algoritmo di rimpiazzamento può verificarsi?</summary>
+  <p>È il fenomeno paradossale per cui, aumentando il numero di frame di RAM assegnati a un processo, il numero di Page Fault <strong>aumenta</strong> anziché diminuire. Può accadere con l'algoritmo <strong>FIFO</strong> (mai con LRU o Ottimo).</p>
+</details>
+
+<details>
+  <summary><strong>2. Domanda rapida:</strong> Nell'algoritmo <em>Clock (Second Chance)</em>, cosa fa il Sistema Operativo se la lancetta incontra una pagina con bit di riferimento <code>R = 1</code>?</summary>
+  <p>Non la rimuove subito: le concede una seconda opportunità <strong>azzerando il bit (<code>R = 0</code>)</strong> e facendo avanzare la lancetta alla pagina successiva.</p>
+</details>
+
+<details>
+  <summary><strong>3. Vero o Falso:</strong> L'algoritmo Ottimo di Belady è quello normalmente implementato dentro Windows e Linux per gestire la memoria virtuale.</summary>
+  <p><strong>Falso.</strong> L'algoritmo Ottimo richiede di conoscere in anticipo tutte le richieste future di memoria del processo, cosa impossibile nella realtà: serve solo come riferimento teorico.</p>
+</details>
+
+---
+
+### Sintesi
+
+*   **Rimpiazzamento pagine:** Necessario quando avviene un *Page Fault* e tutti i frame di RAM sono occupati; il SO sceglie una *pagina vittima*.
+*   **FIFO:** Elimina la pagina entrata per prima; semplice ma inefficiente e soggetto all'**Anomalia di Belady**.
+*   **Ottimo (OPT):** Sostituisce la pagina usata più tardi nel futuro; ideale ma irrealizzabile.
+*   **LRU e Clock:** LRU elimina la pagina inutilizzata da più tempo; *Second Chance / Clock* lo approssima economicamente tramite il bit di riferimento `R`.
+*   **Working Set:** Monitora l'insieme di pagine attive di ogni processo per prevenire il *Thrashing*.
+
+---
+
+### Glossario
+
+*   **Pagina vittima:** Pagina attualmente residente in un frame di RAM scelta dal SO per essere rimossa e fare posto a una nuova pagina caricata dal disco.
+*   **Anomalia di Belady:** Fenomeno anomalo dell'algoritmo FIFO in cui l'aumento dei frame di memoria disponibili produce un aumento anziché una diminuzione dei *Page Fault*.
+*   **LRU (Least Recently Used):** Politica di rimpiazzamento che scarta la pagina rimasta inutilizzata per il tempo più lungo nel passato recente.
+*   **Algoritmo Clock (Second Chance):** Approssimazione pratica di LRU che organizza i frame in un anello circolare e concede una seconda opportunità alle pagine con bit di riferimento `R = 1`.
+*   **Working Set:** Insieme delle pagine attivamente referenziate da un processo in una determinata finestra temporale recente.

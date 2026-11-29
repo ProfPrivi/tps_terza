@@ -1,0 +1,99 @@
+---
+title: "5.4 I dischi RAID"
+description: "Architetture RAID (Redundant Array of Independent Disks): striping, mirroring, parità distribuita, confronto tra RAID 0, 1, 5, 6 e 10 su capacità utile, prestazioni e fault tolerance."
+---
+import SimulatoreRAID from '/src/components/interattivi/SimulatoreRAID.astro';
+
+### Introduzione
+
+Ogni disco fisso — che sia un HDD meccanico o un SSD — prima o poi si guasta! Per un utente domestico la rottura improvvisa dell'unico disco significa perdere foto e documenti (se non aveva fatto un backup); per una banca, un ospedale o un server scolastico significherebbe il blocco immediato di tutti i servizi e la perdita irreparabile di dati critici. Inoltre, un singolo disco ha limiti fisici di velocità e di capacità.
+
+Per risolvere contemporaneamente il problema delle **prestazioni** e quello dell'**affidabilità (Fault Tolerance)**, nel 1988 è nata la tecnologia **RAID** (*Redundant Array of Independent Disks*, "schiera ridondante di dischi indipendenti"): combinare più dischi fisici facendoli apparire al Sistema Operativo come un **unico grande disco logico** più veloce e resistente ai guasti. In questa lezione analizzeremo le tecniche di base e tutti i livelli RAID principali.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Le Tre Tecniche Fondamentali del RAID
+Tutti i livelli RAID si costruiscono combinando tre concetti semplici ma potentissimi:
+*   **Striping (Suddivisione a strisce):** Un file viene spezzato in blocchi (*stripe*) distribuiti in parallelo su più dischi contemporaneamente (blocco 1 su Disco 1, blocco 2 su Disco 2...). *Effetto:* aumenta drasticamente la **velocità** di lettura e scrittura (parallelismo!), ma **non aggiunge sicurezza**.
+*   **Mirroring (Duplicazione speculare):** Ogni dato scritto su un disco viene copiato in modo identico su un secondo disco gemello. *Effetto:* altissima **affidabilità** (se un disco si rompe, il gemello continua a lavorare senza interruzioni!), ma si dimezza lo spazio utile.
+*   **Parità (*Parity* tramite operazione logica XOR):** Invece di duplicare interi dischi (costosissimo), si calcolano blocchi speciali di **parità** combinando i bit dei blocchi dati con l'operatore `XOR`. Se un disco si rompe, il controller RAID applica lo stesso `XOR` sui dischi superstiti e **ricostruisce matematicamente i bit mancanti** al volo!
+
+*Esempio intuitivo di parità (con numeri):* Supponiamo di salvare `3` sul Disco 1, `5` sul Disco 2 e la loro somma `8` (parità) sul Disco 3. Se il Disco 2 si rompe e perdiamo il `5`, basta calcolare `8 − 3 = 5` per ricostruire esattamente il dato perduto! I sistemi RAID fanno esattamente questo a livello di bit usando l'operatore binario `XOR`.
+
+#### 2. I Principali Livelli RAID a Confronto
+Supponiamo di avere `N` dischi identici, ciascuno di capacità `C` (ad esempio `N = 4` dischi da `1 TB` ciascuno):
+
+*   **RAID 0 (*Striping puro* — min. 2 dischi):**
+    Distribuisce i dati su tutti i dischi per massimizzare la velocità e sfruttare il 100% dello spazio (`N × C`). **Attenzione:** non ha alcuna ridondanza! Se si guasta anche **un solo disco**, tutti i dati dell'intero array vanno persi (la probabilità di guasto *aumenta* rispetto a un disco singolo!). Usato solo per cache temporanee o elaborazioni video non critiche.
+*   **RAID 1 (*Mirroring puro* — min. 2 dischi):**
+    Copia speculare esatta su dischi gemelli. Capacità utile del `50%` (`C` su 2 dischi). Resiste alla rottura di 1 disco per coppia, garantisce ottima velocità in lettura e ricostruzione immediata. Ideale per sistemi operativi e server di piccole dimensioni.
+*   **RAID 5 (*Striping con Parità Distribuita* — min. 3 dischi):**
+    È il compromesso più celebre nei server aziendali: distribuisce sia i blocchi dati sia i blocchi di parità a rotazione su **tutti** i dischi (evitando che un singolo disco di parità diventi un collo di bottiglia!).
+    *   Capacità utile: **`(N − 1) × C`** (es. con 4 dischi da 1 TB → **3 TB utili**, 75% di efficienza!).
+    *   Tolleranza: sopravvive alla rottura di **1 disco qualsiasi**.
+*   **RAID 6 (*Striping con Doppia Parità Distribuita* — min. 4 dischi):**
+    Calcola **due** blocchi di parità indipendenti (`P` e `Q`) distribuiti su tutti i dischi.
+    *   Capacità utile: **`(N − 2) × C`** (es. con 4 dischi da 1 TB → **2 TB utili**).
+    *   Tolleranza: sopravvive persino al guasto **simultaneo di 2 dischi qualsiasi**! Fondamentale per grandi archivi con dischi molto capienti dove la ricostruzione può durare molte ore.
+*   **RAID 10 (o `1+0`: *Striping di Coppie Mirror* — min. 4 dischi pari):**
+    Unisce due o più coppie in RAID 1 (mirroring) combinandole poi in RAID 0 (striping).
+    *   Capacità utile: **`50%`** (`(N / 2) × C`).
+    *   Prestazioni altissime sia in lettura sia in scrittura (nessun calcolo di parità!) e alta resilienza: sopravvive anche a più dischi rotti purché non si guastino entrambi i dischi della stessa coppia mirror. Scelta d'elezione per **database ad alto traffico**.
+
+<SimulatoreRAID />
+
+#### 3. Tabella Riepilogativa (su `N` dischi di capacità `C`)
+
+| Livello RAID | Tecnica usata | Dischi minimi | Capacità utile | Dischi guasti tollerati | Uso tipico |
+| :---: | :--- | :---: | :---: | :---: | :--- |
+| **RAID 0** | Striping puro | 2 | `N × C` (100%) | **0** (nessuno!) | Editing temporaneo, massime prestazioni |
+| **RAID 1** | Mirroring | 2 | `C` (50% su 2 dischi) | 1 per coppia | Sistema operativo, piccoli server |
+| **RAID 5** | Striping + parità distribuita | 3 | `(N − 1) × C` | **1** qualsiasi | File server, NAS aziendali |
+| **RAID 6** | Striping + doppia parità | 4 | `(N − 2) × C` | **2** qualsiasi | Data center, grandi archivi critici |
+| **RAID 10** | Mirroring + Striping (`1+0`) | 4 (pari) | `(N / 2) × C` (50%) | 1 per coppia mirror | Database transazionali critici |
+
+:::tip[Idea chiave]
+Il RAID è sempre un compromesso a tre vie tra **Prestazioni**, **Capacità utile** e **Tolleranza ai guasti (Fault Tolerance)**: RAID 0 dà solo velocità (zero sicurezza), RAID 5/6 ottimizzano spazio e sicurezza tramite **parità distribuita**, RAID 10 massimizza velocità e sicurezza al costo del 50% di spazio.
+:::
+
+:::caution[Errore tipico in verifica]
+**Il RAID NON è un backup!** Il RAID protegge esclusivamente dal **guasto fisico di uno o più dischi** garantendo la continuità del servizio (*alta disponibilità*). Se però cancelli per sbaglio un file, prendi un virus ransomware o un incendio distrugge il server, il RAID replica istantaneamente la cancellazione su tutti i dischi: il **backup esterno separato** resta sempre obbligatorio!
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Applicazione:</strong> Hai 5 dischi da <code>2 TB</code> ciascuno configurati in <strong>RAID 5</strong>. Quanti TB di spazio utile ottieni e quanti dischi possono rompersi contemporaneamente senza perdere dati?</summary>
+  <p>Capacità utile = <code>(N − 1) × C = (5 − 1) × 2 TB = <strong>8 TB</strong></code>. Può rompersi al massimo <strong>1 disco qualsiasi</strong> senza perdita di dati.</p>
+</details>
+
+<details>
+  <summary><strong>2. Domanda rapida:</strong> Qual è il vantaggio principale del RAID 6 rispetto al RAID 5?</summary>
+  <p>Grazie alla <strong>doppia parità distribuita</strong>, il RAID 6 resiste al guasto simultaneo di <strong>2 dischi qualsiasi</strong> (invece di 1 solo nel RAID 5), sacrificando però la capacità di 2 dischi invece di 1.</p>
+</details>
+
+<details>
+  <summary><strong>3. Vero o Falso:</strong> Un server con dischi in RAID 10 non ha più bisogno di eseguire copie di backup periodiche.</summary>
+  <p><strong>Falso!</strong> Il RAID protegge solo dai guasti hardware dei dischi, non da errori umani, cancellazioni accidentali, malware/ransomware o furti/incendi.</p>
+</details>
+
+---
+
+### Sintesi
+
+*   **RAID:** Combina più dischi fisici in un'unica unità logica per migliorare prestazioni, affidabilità (*Fault Tolerance*) o entrambe.
+*   **Tre meccanismi base:** *Striping* (velocità), *Mirroring* (copie identiche) e *Parità distribuita* (ricostruzione matematica tramite XOR).
+*   **Scelta del livello:** RAID 0 (0 tolleranza), RAID 1 (mirror 50%), RAID 5 (`N−1`, tollera 1 guasto), RAID 6 (`N−2`, tollera 2 guasti), RAID 10 (50%, altissime prestazioni per database).
+*   **RAID ≠ Backup:** Il RAID garantisce continuità operativa contro i guasti hardware, ma non sostituisce mai il backup esterno.
+
+---
+
+### Glossario
+
+*   **RAID (Redundant Array of Independent Disks):** Architettura di archiviazione che aggrega più dischi fisici in un'unica unità logica per aumentare prestazioni e/o tolleranza ai guasti.
+*   **Striping:** Distribuzione in parallelo di blocchi consecutivi di dati su più dischi per incrementare la velocità di lettura e scrittura.
+*   **Mirroring:** Duplicazione identica in tempo reale degli stessi dati su due o più dischi fisici.
+*   **Parità distribuita:** Tecnica di ridondanza (usata in RAID 5 e 6) che calcola blocchi di controllo tramite XOR e li distribuisce a rotazione su tutti i dischi dell'array.
+*   **Fault Tolerance (Tolleranza ai guasti):** Capacità di un sistema informatico di continuare a funzionare senza perdita di dati anche in presenza di uno o più guasti hardware.

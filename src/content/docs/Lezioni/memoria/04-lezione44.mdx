@@ -1,0 +1,105 @@
+---
+title: "4.4 La Paginazione"
+description: "Allocazione non contigua mediante paginazione: pagine, frame, Page Table, traduzione indirizzo (p, d), TLB e cenni alla segmentazione."
+---
+import SimulatorePaginazioneMMU from '/src/components/interattivi/SimulatorePaginazioneMMU.astro';
+
+### Introduzione
+
+Nella lezione precedente abbiamo visto il limite strutturale dell'allocazione contigua: costringere un intero processo a stare in un blocco continuo di RAM genera inevitabilmente **frammentazione esterna** e richiede costose compattazioni. Ma chi ha detto che un processo debba occupare celle di RAM fisicamente adiacenti?
+
+La svolta decisiva nella storia dei Sistemi Operativi è stata l'**allocazione non contigua** tramite **Paginazione (*Paging*)**: lo spazio logico del processo viene "tagliato" in blocchi tutti uguali chiamati **pagine**, che possono essere sparsi liberamente nei tasselli liberi della RAM fisica chiamati **frame**, mentre la MMU ricompone l'illusione della continuità. In questa lezione analizzeremo il meccanismo della paginazione, la traduzione degli indirizzi e il ruolo acceleratore della **TLB**.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Pagine, Frame e Page Table
+La paginazione si basa su una divisione geometrica perfettamente simmetrica:
+*   **Frame (Blocchi fisici):** La memoria fisica (RAM) viene suddivisa in blocchi di dimensione fissa e uguale (potenza di 2, tipicamente **4 KB** = 4.096 byte nei sistemi moderni).
+*   **Pagine (Blocchi logici):** Lo spazio degli indirizzi logici di ogni processo viene suddiviso in blocchi della **stessa identica dimensione** dei frame (es. 4 KB).
+*   **Page Table (Tabella delle Pagine):** Ogni processo possiede una propria *Page Table* (puntata dal suo PCB). È una tabella che funge da "indice": alla riga `p` (numero di pagina logica) conserva il numero `f` del **frame fisico** in cui quella pagina è attualmente collocata in RAM!
+
+*Metafora didattica:* Immaginiamo un libro di 100 pagine (il **processo**) i cui fogli sono stati sciolti e inseriti in raccoglitori sparsi per tutta la biblioteca (i **frame** della RAM fisica). Per leggere il libro in ordine perfetto, al lettore (la **CPU**) basta consultare un foglietto indice (la **Page Table**): *"Pagina 0 → scaffale 5; Pagina 1 → scaffale 2; Pagina 2 → scaffale 7..."*. Il lettore legge il libro come se fosse tutto intero, e in biblioteca non esiste mai frammentazione esterna!
+
+#### 2. Traduzione dell'Indirizzo Logico → Fisico
+Ogni indirizzo logico generato dalla CPU viene interpretato automaticamente dalla MMU come una coppia di numeri **`(p, d)`**:
+*   **`p` (*Page number*, numero di pagina):** Indica in quale pagina del processo si trova il dato. Si usa come **indice** nella *Page Table*.
+*   **`d` (*Page offset*, spiazzamento interno):** Indica la posizione esatta del byte **all'interno** di quella pagina (da `0` a `Dimensione_Pagina − 1`).
+
+Per ottenere l'indirizzo fisico in RAM, la MMU compie due passi istantanei:
+1.  Cerca la riga `p` nella *Page Table* e legge il numero di frame corrispondente **`f`**.
+2.  Sostituisce `p` con `f`, lasciando **del tutto invariato l'offset `d`**!
+
+In formule matematiche (con dimensione pagina `S`):
+*   Da indirizzo logico `L` a coppia `(p, d)`: **`p = L div S`** (quoziente intero) e **`d = L mod S`** (resto).
+*   Da `(f, d)` a indirizzo fisico `F`: **`F = f × S + d`**.
+
+*(Nota binaria:* Poiché `S` è sempre una potenza di 2, ad esempio 4 KB = 2<sup>12</sup> byte, la MMU non deve neppure fare divisioni: i 12 bit più a destra dell'indirizzo sono direttamente l'offset `d`, e i bit a sinistra sono il numero di pagina `p`!)
+
+<SimulatorePaginazioneMMU />
+
+#### 3. Vantaggi e Costi della Paginazione: Frammentazione e TLB
+*   **Zero Frammentazione Esterna:** Qualunque frame libero in RAM può ospitare qualunque pagina di qualunque processo: non serve mai compattare la memoria!
+*   **Piccola Frammentazione Interna (solo sull'ultima pagina):** Se un processo misura `10 KB` e le pagine sono da `4 KB`, occuperà 3 pagine (`4 + 4 + 2 KB`), sprecando `2 KB` nell'ultima pagina. In media si spreca solo **mezza pagina** per processo (un costo minuscolo rispetto ai vantaggi!).
+*   **Protezione e Condivisione:** Ogni riga della Page Table contiene bit di protezione (*sola lettura*, *lettura/scrittura*, *eseguibile*) e permette a due processi di condividere la stessa libreria in RAM facendo puntare una loro pagina allo stesso frame fisico!
+*   **Il problema della velocità e la TLB:** Poiché la *Page Table* risiede in RAM, ogni accesso a un dato richiederebbe **due** accessi alla RAM (uno per leggere la Page Table, uno per leggere il dato vero e proprio), dimezzando la velocità! Per evitare questo rallentamento, nella MMU è integrata una piccolissima memoria cache ultra-veloce chiamata **TLB (*Translation Lookaside Buffer*)**: memorizza le traduzioni `p → f` usate più di recente! Se la traduzione è presente (*TLB Hit*, avviene oltre il 95% delle volte), l'indirizzo fisico è pronto quasi istantaneamente.
+
+#### 4. Cenni alla Segmentazione (Confronto rapido)
+Esiste anche una seconda tecnica non contigua, la **Segmentazione**, che divide il programma non in blocchi fissi arbitrari ma secondo la **struttura logica vista dal programmatore** (segmento Codice, segmento Dati, segmento Stack, ciascuno di dimensione variabile).
+
+| Criterio | Paginazione | Segmentazione |
+| :--- | :--- | :--- |
+| **Dimensione blocchi** | **Fissa** (es. 4 KB) | **Variabile** (in base alla dimensione logica) |
+| **Visibilità al programmatore** | Trasparente (gestita da SO/MMU) | Rispecchia le sezioni logiche del codice |
+| **Frammentazione** | Solo minima **interna** (ultima pagina) | Può generare **frammentazione esterna** |
+
+*(I processori moderni combinano spesso entrambi i concetti, applicando la paginazione come meccanismo fisico di base).*
+
+:::tip[Idea chiave]
+La **paginazione** spezza la RAM in **frame** e i processi in **pagine** della stessa identica taglia: in questo modo **elimina del tutto la frammentazione esterna**! Nella traduzione `(p, d) → (f, d)`, cambia il numero del blocco ma l'**offset `d` resta sempre identico**.
+:::
+
+:::caution[Errore tipico in verifica]
+Non confondere i termini **Pagina** e **Frame**!
+* **Pagina** = blocco dello spazio **logico** del processo.
+* **Frame** = blocco della **RAM fisica** in cui viene caricata una pagina.
+Inoltre ricorda che la paginazione elimina la frammentazione *esterna*, ma lascia una piccola **frammentazione interna** nell'ultima pagina non riempita del tutto!
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Applicazione:</strong> Con pagine da <code>1.024 byte</code>, la Pagina 2 è mappata nel Frame 6. A quale indirizzo fisico corrisponde l'indirizzo logico <code>2.300</code>?</summary>
+  <p><code>p = 2300 div 1024 = 2</code>; <code>d = 2300 mod 1024 = 252</code>. Poiché Pagina 2 → Frame 6, l'indirizzo fisico è <code>6 × 1024 + 252 = 6144 + 252 = <strong>6.396</strong></code>.</p>
+</details>
+
+<details>
+  <summary><strong>2. Domanda rapida:</strong> A cosa serve la memoria cache chiamata <em>TLB (Translation Lookaside Buffer)</em> all'interno della MMU?</summary>
+  <p>A memorizzare le traduzioni <code>Pagina → Frame</code> più recenti, evitando di dover accedere due volte alla RAM (prima alla Page Table e poi al dato) per ogni singola istruzione.</p>
+</details>
+
+<details>
+  <summary><strong>3. Vero o Falso:</strong> La paginazione elimina completamente sia la frammentazione esterna sia la frammentazione interna.</summary>
+  <p><strong>Falso.</strong> Elimina completamente la frammentazione <strong>esterna</strong>, ma può restare una piccola <strong>frammentazione interna</strong> nell'ultima pagina del processo se la sua dimensione non è multiplo esatto della dimensione pagina.</p>
+</details>
+
+---
+
+### Sintesi
+
+*   **Allocazione non contigua:** La paginazione divide i processi in **pagine** e la RAM in **frame** della stessa dimensione fissa, eliminando la frammentazione esterna.
+*   **Page Table:** Tabella associata a ogni processo che mappa ogni pagina logica `p` nel rispettivo frame fisico `f`.
+*   **Traduzione `(p, d) → (f, d)`:** La MMU traduce il numero di pagina in frame mantenendo invariato lo spiazzamento interno `d`.
+*   **TLB:** Cache hardware della MMU che accelera drasticamente la traduzione degli indirizzi.
+
+---
+
+### Glossario
+
+*   **Pagina:** Blocco di dimensione fissa in cui viene suddiviso lo spazio degli indirizzi logici di un processo.
+*   **Frame:** Blocco di memoria fisica RAM avente la medesima dimensione di una pagina logica.
+*   **Page Table (Tabella delle Pagine):** Struttura dati gestita dal SO e consultata dalla MMU per tradurre i numeri di pagina logica nei corrispondenti numeri di frame fisico.
+*   **Offset (`d`):** Spiazzamento (distanza in byte) di un dato dall'inizio della pagina o del frame che lo contiene.
+*   **TLB (Translation Lookaside Buffer):** Piccola cache associativa velocissima integrata nella MMU che conserva le associazioni `Pagina → Frame` usate più di recente.
+*   **Segmentazione:** Schema di gestione della memoria che suddivide il processo in blocchi di dimensione variabile corrispondenti alle sue unità logiche (codice, dati, stack).

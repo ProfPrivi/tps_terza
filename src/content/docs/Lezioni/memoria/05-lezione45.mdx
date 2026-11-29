@@ -1,0 +1,100 @@
+---
+title: "4.5 La Memoria Virtuale e il Demand Paging"
+description: "Principio di località, paginazione su richiesta (demand paging), bit di presenza e modifica, ciclo di gestione del Page Fault e fenomeno del Thrashing."
+---
+import CicloPageFault from '/src/components/diagrammi/CicloPageFault.astro';
+
+### Introduzione
+
+Guardando i requisiti di un moderno videogioco o di un software di editing video, si scopre spesso che il programma occupa decine di gigabyte, eppure riusciamo ad eseguirlo — insieme al browser con 20 schede aperte e al Sistema Operativo — su un PC dotato di soli 8 o 16 GB di RAM fisica! **Come è fisicamente possibile eseguire programmi più grandi della memoria RAM realmente installata nel computer?**
+
+La risposta è una delle invenzioni più eleganti dell'informatica: la **Memoria Virtuale**. Sfruttando la paginazione e una porzione del disco fisso (l'area di *swap* o *pagefile*), il Sistema Operativo carica in RAM **solo le pagine effettivamente necessarie in quel preciso momento**, lasciando il resto parcheggiato su disco. In questa lezione scopriremo perché questo meccanismo funziona così bene (*principio di località*), come viene gestito un **Page Fault** e qual è il rischio catastrofico del **Thrashing**.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Perché non serve tenere tutto il programma in RAM: il Principio di Località
+Se analizziamo l'esecuzione di qualsiasi software reale, scopriamo due fatti sorprendenti:
+*   Gran parte del codice di un programma viene eseguita raramente (pensiamo alle routine per gestire errori rari, alle opzioni di stampa avanzate o ai menu che l'utente non apre quasi mai).
+*   Durante un breve intervallo di tempo, un processo concentra i propri accessi su un insieme ristretto di istruzioni e dati. Questa proprietà empirica si chiama **Principio di Località** e ha due forme:
+    *   **Località temporale:** Se una pagina di memoria è stata usata adesso, è molto probabile che verrà riutilizzata di nuovo a breve (es. variabili contatore, istruzioni dentro un ciclo `for` o `while`).
+    *   **Località spaziale:** Se il programma accede a una cella di memoria, è molto probabile che accederà subito alle celle vicine (es. istruzioni sequenziali o elementi consecutivi di un array).
+
+Grazie alla località, un processo può funzionare velocemente mantenendo in RAM solo una piccola frazione attiva delle sue pagine!
+
+#### 2. Paginazione su Richiesta (*Demand Paging*) e Bit di Controllo
+La **Memoria Virtuale** si realizza tramite il **Demand Paging** (paginazione su richiesta): le pagine di un processo vengono caricate dal disco nella RAM **solo nel momento in cui la CPU prova effettivamente ad accedervi**.
+
+Per sapere in ogni istante quali pagine si trovano in RAM e quali invece sono ancora su disco, ogni riga della **Page Table** viene arricchita con due bit fondamentali:
+*   **Bit di Presenza / Validità (`v`):**
+    *   `v = 1` → La pagina è **presente in RAM** (la MMU traduce subito l'indirizzo normalmente!).
+    *   `v = 0` → La pagina **non è in RAM** (si trova ancora su disco, oppure l'indirizzo non è legale).
+*   **Bit di Modifica (*Dirty Bit*, `m`):**
+    *   `m = 0` → La pagina in RAM non è mai stata modificata da quando è stata caricata (se dovremo liberare quel frame, potremo semplicemente sovrascriverlo senza riscriverla su disco!).
+    *   `m = 1` → La pagina è stata modificata in RAM ("sporca"): prima di rimuoverla dalla RAM, il SO dovrà salvarne la versione aggiornata su disco!
+
+#### 3. Che cos'è un Page Fault e come viene gestito
+Quando la CPU tenta di accedere a una pagina logica la cui riga nella Page Table ha **bit di presenza `v = 0`**, la MMU scatena un'eccezione hardware chiamata **Page Fault** (mancanza di pagina). Il Sistema Operativo gestisce l'evento in 6 passi completamente trasparenti per il programma utente:
+1.  La CPU richiede un dato nella pagina `P`.
+2.  La MMU consulta la Page Table e rileva `v = 0` → genera una **Trap (Page Fault)** al Sistema Operativo.
+3.  Il SO sospende il processo (passa in stato *Waiting*), verifica che l'indirizzo sia legittimo (altrimenti termina il processo per errore) e individua la posizione della pagina `P` sul disco (area di swap).
+4.  Il SO cerca un **frame libero** in RAM (se non ce ne sono, sceglie una pagina "vittima" da scaricare su disco tramite un algoritmo di rimpiazzamento) e avvia la lettura della pagina `P` dal disco verso quel frame.
+5.  Al termine del trasferimento (segnalato via interrupt dal controller del disco), il SO aggiorna la Page Table scrivendo il numero del frame e impostando il bit di presenza **`v = 1`**.
+6.  Il processo torna in stato *Ready*; appena riottiene la CPU, **riesegue l'istruzione che aveva fallito**, la quale ora trova regolarmente la pagina in RAM!
+
+<CicloPageFault />
+
+#### 4. Il pericolo della Memoria Virtuale: il *Thrashing*
+Un accesso alla RAM richiede poche decine di **nanosecondi**, mentre un *Page Fault* che legge dal disco richiede **millisecondi** (migliaia o centinaia di migliaia di volte più lento!). Finché i *Page Fault* sono rarissimi, la memoria virtuale è velocissima e permette di far girare programmi giganteschi.
+
+Cosa succede però se il Sistema Operativo carica troppi processi contemporaneamente (grado di multiprogrammazione troppo alto) e a ciascuno restano pochissimi frame fisici in RAM?
+*   Ogni processo genera continui *Page Fault*, costringendo il SO a scaricare continuamente pagine su disco per caricarne altre che serviranno di nuovo un istante dopo!
+*   La CPU resta quasi sempre inattiva ad aspettare il disco, mentre il disco lavora freneticamente al 100%: questo fenomeno patologico prende il nome di **Thrashing** (letteralmente "dibattersi a vuoto").
+*   **Come si cura il Thrashing?** Riducendo il grado di multiprogrammazione (sospendendo alcuni processi su disco per lasciare abbastanza frame agli altri) oppure aggiungendo più RAM fisica al computer!
+
+:::tip[Idea chiave]
+La **Memoria Virtuale** separa del tutto la dimensione di un programma dalla quantità di RAM fisica: grazie al **Demand Paging** e al **Principio di Località**, in RAM stanno solo le pagine usate *adesso*, mentre le altre riposano su disco pronte a essere caricate in caso di **Page Fault**.
+:::
+
+:::caution[Errore tipico in verifica]
+Un **Page Fault** NON è un bug o un errore del programma! È un **evento normale e previsto** del *Demand Paging* che avvisa il Sistema Operativo di andare a prendere dal disco una pagina valida non ancora caricata in RAM. Diventa dannoso solo se avviene troppo spesso (**Thrashing**)!
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> A cosa servono il <em>bit di presenza (v)</em> e il <em>dirty bit (m)</em> nella Page Table della memoria virtuale?</summary>
+  <p>Il <strong>bit di presenza (<code>v</code>)</strong> indica se la pagina è già in RAM (1) oppure ancora su disco (0, causando Page Fault). Il <strong>dirty bit (<code>m</code>)</strong> indica se la pagina è stata modificata in RAM, evitando di riscriverla inutilmente su disco se è rimasta intatta.</p>
+</details>
+
+<details>
+  <summary><strong>2. Domanda rapida:</strong> Che cos'è il <em>Thrashing</em> e quale sintomo evidente provoca sul computer?</summary>
+  <p>È la condizione in cui il sistema spende quasi tutto il tempo a spostare pagine tra RAM e disco (continui Page Fault) invece di eseguire istruzioni utili: il computer si rallenta drasticamente, la CPU è quasi inattiva e il disco lavora al 100%.</p>
+</details>
+
+<details>
+  <summary><strong>3. Vero o Falso:</strong> Grazie alla memoria virtuale, è possibile eseguire un programma da 12 GB anche su un computer che possiede solo 8 GB di RAM fisica.</summary>
+  <p><strong>Vero.</strong> In ogni istante verranno caricate in RAM solo le pagine attivamente utilizzate dal programma (principio di località), mentre le restanti rimangono su disco.</p>
+</details>
+
+---
+
+### Sintesi
+
+*   **Memoria Virtuale:** Permette di eseguire processi più grandi della RAM fisica e di aumentare il grado di multiprogrammazione, caricando solo le pagine attive.
+*   **Principio di Località:** I programmi accedono in modo concentrato alle stesse pagine (località temporale) e a pagine vicine (località spaziale).
+*   **Demand Paging & Page Fault:** Quando una pagina ha bit di presenza `v = 0`, scatta un *Page Fault*: il SO la carica dal disco in un frame libero, imposta `v = 1` e riprende l'istruzione.
+*   **Dirty Bit:** Evita scritture superflue su disco quando una pagina non modificata viene sostituita.
+*   **Thrashing:** Crollo drastico delle prestazioni quando i processi non hanno abbastanza frame per le loro pagine attive e passano tutto il tempo a fare swapping col disco.
+
+---
+
+### Glossario
+
+*   **Memoria Virtuale:** Tecnica che astrae la memoria fisica combinando RAM e spazio su disco, consentendo di eseguire processi anche più grandi della RAM disponibile.
+*   **Principio di Località:** Proprietà statistica dei programmi di concentrare gli accessi in memoria su piccole porzioni di codice e dati in un determinato intervallo di tempo.
+*   **Demand Paging (Paginazione su richiesta):** Strategia in cui una pagina viene caricata dal disco in RAM solo quando viene effettivamente richiesta dalla CPU.
+*   **Page Fault:** Eccezione generata dalla MMU quando si tenta di accedere a una pagina logica non attualmente presente in memoria centrale (`v = 0`).
+*   **Dirty Bit (Bit di modifica):** Flag della Page Table che segnala se il contenuto di una pagina in RAM è stato alterato rispetto alla copia presente su disco.
+*   **Thrashing:** Fenomeno di forte degrado prestazionale dovuto a un eccesso continuo di *Page Fault* che satura il disco e blocca l'avanzamento della CPU.

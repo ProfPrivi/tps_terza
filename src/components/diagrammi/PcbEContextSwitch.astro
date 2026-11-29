@@ -1,0 +1,87 @@
+---
+---
+<figure class="diagramma-box not-content">
+  <svg viewBox="0 0 820 355" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Struttura del Process Control Block (PCB) e sequenza temporale del Context Switch tra P0 e P1">
+    <defs>
+      <marker id="arr-pcb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diag-accent)" />
+      </marker>
+    </defs>
+
+    <!-- Colonna 1: Anatomia PCB -->
+    <rect x="20" y="16" width="250" height="322" rx="12" fill="var(--diag-surface)" stroke="var(--diag-accent)" stroke-width="1.8" />
+    <text x="145" y="42" text-anchor="middle" fill="var(--diag-accent)" font-size="14" font-weight="800">Process Control Block (PCB)</text>
+    <text x="145" y="59" text-anchor="middle" fill="var(--diag-muted)" font-size="10.5">"Carta d'identità" del processo nel Kernel</text>
+
+    <g font-size="10.2" font-weight="700" text-anchor="middle">
+      <rect x="38" y="72" width="214" height="34" rx="6" fill="var(--diag-accent-soft)" stroke="var(--diag-accent)" />
+      <text x="145" y="93" fill="var(--diag-text)">PID (Identificativo univoco)</text>
+
+      <rect x="38" y="112" width="214" height="34" rx="6" fill="var(--diag-green-soft)" stroke="var(--diag-green)" />
+      <text x="145" y="133" fill="var(--diag-green)">Stato (Ready, Running, Waiting...)</text>
+
+      <rect x="38" y="152" width="214" height="34" rx="6" fill="var(--diag-amber-soft)" stroke="var(--diag-amber)" />
+      <text x="145" y="173" fill="var(--diag-amber)">Program Counter (PC) e Registri</text>
+
+      <rect x="38" y="192" width="214" height="34" rx="6" fill="var(--diag-bg)" stroke="var(--diag-border)" />
+      <text x="145" y="213" fill="var(--diag-text)">Scheduling (Priorità, puntatori)</text>
+
+      <rect x="38" y="232" width="214" height="34" rx="6" fill="var(--diag-bg)" stroke="var(--diag-border)" />
+      <text x="145" y="253" fill="var(--diag-text)">Memoria (Base/Limite, Page Table)</text>
+
+      <rect x="38" y="272" width="214" height="34" rx="6" fill="var(--diag-bg)" stroke="var(--diag-border)" />
+      <text x="145" y="293" fill="var(--diag-text)">Risorse I/O e File aperti</text>
+    </g>
+    <text x="145" y="328" text-anchor="middle" fill="var(--diag-muted)" font-size="10.5">Ogni processo ha il proprio PCB in RAM</text>
+
+    <!-- Colonna 2: Context Switch -->
+    <rect x="290" y="16" width="510" height="322" rx="12" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="1.5" />
+    <text x="545" y="42" text-anchor="middle" fill="var(--diag-accent)" font-size="14" font-weight="800">Cambio di Contesto (Context Switch) tra P₀ e P₁</text>
+    <text x="545" y="60" text-anchor="middle" fill="var(--diag-muted)" font-size="11">Durante il cambio di contesto la CPU non svolge lavoro utile per l'utente (overhead)</text>
+
+    <!-- Colonne P0, SO, P1 -->
+    <text x="365" y="88" text-anchor="middle" fill="var(--diag-accent)" font-size="13" font-weight="800">Processo P₀</text>
+    <text x="545" y="88" text-anchor="middle" fill="var(--diag-rose)" font-size="13" font-weight="800">Sistema Operativo</text>
+    <text x="725" y="88" text-anchor="middle" fill="var(--diag-green)" font-size="13" font-weight="800">Processo P₁</text>
+
+    <!-- Linee verticali -->
+    <line x1="365" y1="96" x2="365" y2="322" stroke="var(--diag-border)" stroke-width="2" stroke-dasharray="4 4" />
+    <line x1="545" y1="96" x2="545" y2="322" stroke="var(--diag-border)" stroke-width="2" stroke-dasharray="4 4" />
+    <line x1="725" y1="96" x2="725" y2="322" stroke="var(--diag-border)" stroke-width="2" stroke-dasharray="4 4" />
+
+    <!-- Fase 1: P0 in esecuzione -->
+    <rect x="315" y="102" width="100" height="38" rx="7" fill="var(--diag-accent)" />
+    <text x="365" y="125" text-anchor="middle" fill="var(--diag-bg)" font-size="11.5" font-weight="700">In esecuzione</text>
+
+    <!-- Freccia interrupt -->
+    <line x1="415" y1="138" x2="462" y2="152" stroke="var(--diag-rose)" stroke-width="2" marker-end="url(#arr-pcb)" />
+    <text x="412" y="166" text-anchor="end" fill="var(--diag-rose)" font-size="9.5" font-weight="700">Interrupt / Timer</text>
+
+    <!-- Fase 2: Salvataggio & Ripristino (sfondo opaco per coprire la linea tratteggiata!) -->
+    <rect x="466" y="142" width="158" height="40" rx="7" fill="var(--diag-bg)" stroke="var(--diag-rose)" stroke-width="1.6" />
+    <rect x="466" y="142" width="158" height="40" rx="7" fill="var(--diag-rose-soft)" />
+    <text x="545" y="160" text-anchor="middle" fill="var(--diag-rose)" font-size="11" font-weight="700">1. Salva stato in PCB₀</text>
+    <text x="545" y="175" text-anchor="middle" fill="var(--diag-text)" font-size="10">(PC, PSW, registri)</text>
+
+    <rect x="466" y="190" width="158" height="40" rx="7" fill="var(--diag-bg)" stroke="var(--diag-amber)" stroke-width="1.6" />
+    <rect x="466" y="190" width="158" height="40" rx="7" fill="var(--diag-amber-soft)" />
+    <text x="545" y="208" text-anchor="middle" fill="var(--diag-amber)" font-size="11" font-weight="700">2. Ricarica da PCB₁</text>
+    <text x="545" y="223" text-anchor="middle" fill="var(--diag-text)" font-size="10">(ripristina contesto P₁)</text>
+
+    <!-- Etichetta attesa P0 (con sfondo opaco) -->
+    <rect x="325" y="182" width="80" height="20" rx="4" fill="var(--diag-surface)" />
+    <text x="365" y="196" text-anchor="middle" fill="var(--diag-muted)" font-size="10.5" font-style="italic">P₀ in attesa</text>
+    <line x1="624" y1="224" x2="672" y2="244" stroke="var(--diag-green)" stroke-width="2" marker-end="url(#arr-pcb)" />
+
+    <!-- Fase 3: P1 in esecuzione -->
+    <rect x="675" y="236" width="100" height="46" rx="7" fill="var(--diag-green)" />
+    <text x="725" y="263" text-anchor="middle" fill="#052015" font-size="11.5" font-weight="700">In esecuzione</text>
+
+    <!-- Barra overhead -->
+    <rect x="310" y="294" width="470" height="32" rx="7" fill="var(--diag-bg)" stroke="var(--diag-rose)" />
+    <text x="545" y="314" text-anchor="middle" fill="var(--diag-text)" font-size="10.8">
+      Tempo di Context Switch = <tspan fill="var(--diag-rose)" font-weight="700">overhead puro</tspan> (va minimizzato dal SO!)
+    </text>
+  </svg>
+  <figcaption class="diagramma-didascalia">Anatomia del Process Control Block (PCB) e sequenza temporale del Context Switch con salvataggio e ripristino dei registri.</figcaption>
+</figure>

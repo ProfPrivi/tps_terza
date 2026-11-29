@@ -1,0 +1,97 @@
+---
+title: "5.1 Dispositivi di Input/Output e controllori"
+description: "Classificazione dei dispositivi di I/O (a blocchi vs a caratteri), eterogeneità delle velocità, controller di periferica, registri e indirizzamento."
+---
+import ArchitetturaControllerIO from '/src/components/diagrammi/ArchitetturaControllerIO.astro';
+
+### Introduzione
+
+Senza dispositivi di **Input/Output (I/O)**, anche il processore più potente del mondo sarebbe completamente inutile: non potrebbe ricevere dati dall'utente, né mostrare risultati sullo schermo, né salvare file permanenti, né comunicare in rete. Eppure la gestione dell'I/O rappresenta una delle parti più complesse di qualsiasi Sistema Operativo a causa dell'enorme **eterogeneità** delle periferiche: una tastiera invia pochi byte al secondo, mentre un SSD NVMe moderno trasferisce miliardi di byte al secondo!
+
+Per nascondere questa giungla di differenze fisiche ed elettriche ai programmi applicativi, l'hardware e il Sistema Operativo collaborano mediante componenti elettronici dedicati chiamati **controllori (controller)**. In questa lezione classificheremo i dispositivi di I/O e scopriremo come la CPU dialoga con i loro controllori.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Classificazione dei Dispositivi di I/O
+Dal punto di vista del Sistema Operativo, quasi tutte le periferiche fisiche rientrano in due grandi categorie strutturali:
+
+| Caratteristica | Dispositivi a Blocchi (*Block Devices*) | Dispositivi a Caratteri (*Character Devices*) |
+| :--- | :--- | :--- |
+| **Unità di trasferimento** | Blocchi di dimensione fissa (es. `512 byte` o `4 KB`) | Flusso continuo di singoli byte / caratteri |
+| **Tipo di accesso** | **Indirizzabile (casuale):** si può leggere o scrivere direttamente il blocco numero `N` | **Sequenziale:** non ha indirizzi di blocco né operazione di *seek* |
+| **Esempi tipici** | Hard Disk (HDD), SSD, chiavette USB, CD/DVD | Tastiera, mouse, stampante, porte seriali, microfono |
+
+Esistono inoltre dispositivi con caratteristiche miste o speciali, come le **schede di rete** (che scambiano pacchetti di dimensione variabile tramite interfacce chiamate *socket*) e i **clock / timer** di sistema (che generano solo interruzioni periodiche).
+
+#### 2. L'enorme divario di velocità (Ordini di grandezza)
+Un problema centrale per il progettista di Sistemi Operativi è il divario abissale tra le velocità di trasferimento dei diversi dispositivi:
+*   **Tastiera / Mouse:** ~`10 – 100 byte/s` (velocità umana)
+*   **Audio / Stampante:** decine di `KB/s` – pochi `MB/s`
+*   **Rete Wi-Fi / Gigabit Ethernet:** `100 MB/s` – `1 GB/s`
+*   **Hard Disk magnetico (HDD):** ~`100 – 200 MB/s`
+*   **SSD NVMe moderno:** `3.000 – 7.000 MB/s` (fino a 7 GB/s!)
+
+Questa differenza di diversi ordini di grandezza spiega perché il Sistema Operativo non può trattare tutti i dispositivi allo stesso modo, ma deve adattare *buffering*, *interrupt* e *DMA* a ciascuna periferica.
+
+#### 3. Il Controllore di Periferica (*Device Controller*)
+La CPU non si collega mai direttamente ai motori elettrici di un disco o ai tasti fisici di una tastiera. Ogni periferica è divisa in due parti:
+1.  **La componente fisica/meccanica:** il dispositivo vero e proprio (es. i piatti rotanti dell'HDD o i LED del monitor).
+2.  **La componente elettronica — il Controllore (*Device Controller* o *Adattatore*):** una scheda o un microchip (es. controller SATA, USB, scheda video) collegato al Bus di Sistema che traduce i comandi semplici della CPU in segnali elettrici precisi verso la periferica, controlla errori di trasmissione (bit di parità/checksum) e dispone di una propria piccola memoria tampone (**buffer**).
+
+#### 4. I Registri del Controllore e le Modalità di Indirizzamento
+Come comunica la CPU con un controllore? Ogni controllore espone sul Bus un piccolo insieme di **registri di interfaccia**:
+*   **Registro di Controllo (Command Register):** La CPU vi scrive i comandi operativi (es. *"Leggi il settore 42"*, *"Avvia la stampa"*).
+*   **Registro di Stato (Status Register):** La CPU lo legge per sapere se la periferica è *Pronta (Ready)*, *Occupata (Busy)* o in *Errore (Error)*.
+*   **Registro / Buffer Dati (Data Register):** Contiene i byte da trasferire verso la periferica (in uscita) o appena letti dalla periferica (in ingresso).
+
+<ArchitetturaControllerIO />
+
+Esistono due modi con cui l'architettura hardware permette alla CPU di indirizzare questi registri:
+*   **Port-Mapped I/O (I/O a porte dedicate):** I registri dei controllori hanno un proprio spazio di indirizzi separato da quello della RAM; la CPU utilizza speciali istruzioni macchina dedicate (come `IN` e `OUT` nei processori x86).
+*   **Memory-Mapped I/O (I/O mappato in memoria):** I registri dei controllori sono mappati dentro lo stesso spazio di indirizzi della memoria RAM! Per dare un comando a una periferica, alla CPU basta eseguire una normalissima istruzione di lettura/scrittura in memoria (`LOAD` / `STORE`) verso l'indirizzo riservato a quel controller, beneficiando automaticamente anche dei meccanismi di protezione della MMU.
+
+:::tip[Idea chiave]
+La CPU non pilota mai direttamente l'hardware grezzo delle periferiche: dialoga sempre con un **controllore elettronico** attraverso tre registri standard (**Controllo**, **Stato** e **Dati**), mentre il SO raggruppa le periferiche in dispositivi **a blocchi** e **a caratteri**.
+:::
+
+:::caution[Errore tipico in verifica]
+Non confondere i **dispositivi a blocchi** (come HDD e SSD, dove si può saltare subito a qualsiasi blocco numerato tramite accesso casuale) con i **dispositivi a caratteri** (come tastiera o stampante, che lavorano su un flusso sequenziale di singoli byte senza indirizzi)!
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Una tastiera e un SSD appartengono alla stessa categoria di dispositivi di I/O?</summary>
+  <p><strong>No.</strong> La tastiera è un dispositivo <strong>a caratteri</strong> (flusso sequenziale di singoli byte), mentre l'SSD è un dispositivo <strong>a blocchi</strong> (trasferisce blocchi fissi indirizzabili ad accesso casuale).</p>
+</details>
+
+<details>
+  <summary><strong>2. Domanda rapida:</strong> Quali sono i tre tipi di registri attraverso cui la CPU dialoga con un Device Controller?</summary>
+  <p><strong>Registro di Controllo</strong> (per inviare comandi), <strong>Registro di Stato</strong> (per verificare se la periferica è pronta/occupata/in errore) e <strong>Registro/Buffer Dati</strong> (per lo scambio dei byte).</p>
+</details>
+
+<details>
+  <summary><strong>3. Vero o Falso:</strong> Nel <em>Memory-Mapped I/O</em> la CPU deve usare istruzioni macchina speciali diverse da quelle usate per leggere e scrivere la RAM.</summary>
+  <p><strong>Falso.</strong> È vero il contrario: nel <em>Memory-Mapped I/O</em> i registri delle periferiche condividono lo spazio di indirizzamento della RAM e si usano le normali istruzioni di accesso alla memoria (mentre le istruzioni speciali <code>IN/OUT</code> appartengono al <em>Port-Mapped I/O</em>).</p>
+</details>
+
+---
+
+### Sintesi
+
+*   **Classificazione I/O:** Le periferiche si dividono principalmente in **dispositivi a blocchi** (accesso casuale, blocchi fissi: HDD/SSD) e **dispositivi a caratteri** (flusso sequenziale di byte: tastiera/stampante).
+*   **Controllore (Device Controller):** Interfaccia elettronica tra il Bus di Sistema e la parte fisica della periferica; nasconde i dettagli elettrici ed esegue controlli di errore.
+*   **Registri di interfaccia:** La CPU governa ogni controller leggendo e scrivendo nei registri di **Controllo**, **Stato** e **Dati**.
+*   **Indirizzamento:** Può avvenire tramite porte dedicate (*Port-Mapped I/O*) oppure mappando i registri nello spazio indirizzi della RAM (*Memory-Mapped I/O*).
+
+---
+
+### Glossario
+
+*   **Dispositivo a blocchi:** Periferica che memorizza e trasferisce dati in pacchetti di dimensione fissa indirizzabili singolarmente (es. dischi, SSD).
+*   **Dispositivo a caratteri:** Periferica che invia o riceve un flusso sequenziale di singoli byte senza struttura a blocchi né indirizzamento casuale (es. tastiera, mouse).
+*   **Device Controller (Controllore):** Componente elettronico che fa da ponte tra il Bus di Sistema e la componente fisica/meccanica di una periferica.
+*   **Memory-Mapped I/O:** Tecnica in cui i registri dei controllori di I/O condividono lo stesso spazio di indirizzi della memoria RAM.
+*   **Port-Mapped I/O:** Tecnica in cui i controllori possiedono uno spazio di indirizzi separato accessibile solo tramite istruzioni macchina dedicate (`IN`/`OUT`).

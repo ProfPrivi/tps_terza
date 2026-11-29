@@ -1,0 +1,216 @@
+---
+---
+<div class="widget-lim not-content no-print" data-widget="cpu-sched">
+  <div class="widget-header">
+    <p class="widget-title">Lavagna Interattiva: Simulatore di Scheduling CPU e Diagramma di Gantt</p>
+    <span class="widget-badge">FCFS · SJF · Priorità · Round Robin</span>
+  </div>
+
+  <div class="cs-controls">
+    <button type="button" class="widget-btn active" data-algo="FCFS">FCFS</button>
+    <button type="button" class="widget-btn" data-algo="SJF">SJF (non-preemptive)</button>
+    <button type="button" class="widget-btn" data-algo="PRIO">Priorità (1 = alta)</button>
+    <button type="button" class="widget-btn" data-algo="RR">Round Robin</button>
+    <label class="cs-qwrap" data-role="qwrap" style="display:none">
+      Quantum q:
+      <select class="widget-input" data-role="qsel">
+        <option value="2">2 ms</option>
+        <option value="3" selected>3 ms</option>
+        <option value="4">4 ms</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="cs-table-wrap">
+    <table class="cs-table">
+      <thead>
+        <tr>
+          <th>Processo</th>
+          <th>Arrivo</th>
+          <th>CPU Burst</th>
+          <th>Priorità</th>
+          <th>Attesa (WT)</th>
+          <th>Turnaround (TT)</th>
+        </tr>
+      </thead>
+      <tbody data-role="tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="cs-gantt-title">Diagramma di Gantt (tutti arrivati a t = 0 nell'ordine P1, P2, P3, P4):</div>
+  <div class="cs-gantt" data-role="gantt"></div>
+  <div class="cs-metrics" data-role="metrics"></div>
+</div>
+
+<style>
+  .cs-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+  }
+  .cs-qwrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--diag-amber);
+  }
+  .cs-table-wrap { overflow-x: auto; margin-bottom: 0.9rem; }
+  .cs-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  .cs-table th, .cs-table td {
+    padding: 0.45rem 0.65rem;
+    border: 1px solid var(--diag-border);
+    text-align: center;
+  }
+  .cs-table th { background: var(--diag-surface); color: var(--diag-accent); }
+  .cs-gantt-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--diag-muted);
+    margin-bottom: 0.45rem;
+  }
+  .cs-gantt {
+    display: flex;
+    width: 100%;
+    min-height: 54px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1.5px solid var(--diag-border);
+    margin-bottom: 0.85rem;
+  }
+  :global(.cs-bar) {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 0.35rem 0.2rem;
+    font-weight: 800;
+    font-size: 0.86rem;
+    border-right: 1px solid rgba(0, 0, 0, 0.25);
+    min-width: 28px;
+  }
+  :global(.cs-bar small) {
+    font-size: 0.72rem;
+    font-weight: 600;
+    opacity: 0.9;
+  }
+  .cs-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    background: var(--diag-surface);
+    border: 1px solid var(--diag-border);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    font-size: 0.94rem;
+  }
+</style>
+
+<script>
+  document.querySelectorAll('[data-widget="cpu-sched"]').forEach((root) => {
+    const procs = [
+      { id: 'P1', arrival: 0, burst: 8, prio: 3, bg: '#38bdf8', fg: '#062033' },
+      { id: 'P2', arrival: 0, burst: 4, prio: 1, bg: '#34d399', fg: '#052216' },
+      { id: 'P3', arrival: 0, burst: 2, prio: 4, bg: '#fbbf24', fg: '#2b1702' },
+      { id: 'P4', arrival: 0, burst: 6, prio: 2, bg: '#c084fc', fg: '#200a36' },
+    ];
+
+    const algoBtns = Array.from(root.querySelectorAll('[data-algo]')) as HTMLButtonElement[];
+    const qWrap = root.querySelector('[data-role="qwrap"]') as HTMLElement;
+    const qSel = root.querySelector('[data-role="qsel"]') as HTMLSelectElement;
+    const tbody = root.querySelector('[data-role="tbody"]') as HTMLElement;
+    const gantt = root.querySelector('[data-role="gantt"]') as HTMLElement;
+    const metricsEl = root.querySelector('[data-role="metrics"]') as HTMLElement;
+
+    let algo = 'FCFS';
+
+    function run() {
+      const slices: { id: string; start: number; end: number; bg: string; fg: string }[] = [];
+      const finish: Record<string, number> = {};
+      let t = 0;
+
+      if (algo === 'FCFS' || algo === 'SJF' || algo === 'PRIO') {
+        const list = [...procs];
+        if (algo === 'SJF') list.sort((a, b) => a.burst - b.burst);
+        if (algo === 'PRIO') list.sort((a, b) => a.prio - b.prio);
+        for (const p of list) {
+          slices.push({ id: p.id, start: t, end: t + p.burst, bg: p.bg, fg: p.fg });
+          t += p.burst;
+          finish[p.id] = t;
+        }
+      } else {
+        const q = Number(qSel.value) || 3;
+        const rem = procs.map((p) => ({ ...p, left: p.burst }));
+        const queue = [...rem];
+        while (queue.length > 0) {
+          const cur = queue.shift()!;
+          const dt = Math.min(q, cur.left);
+          slices.push({ id: cur.id, start: t, end: t + dt, bg: cur.bg, fg: cur.fg });
+          t += dt;
+          cur.left -= dt;
+          if (cur.left > 0) queue.push(cur);
+          else finish[cur.id] = t;
+        }
+      }
+
+      const totalTime = t;
+      let sumWT = 0;
+      let sumTT = 0;
+
+      tbody.innerHTML = procs.map((p) => {
+        const tt = finish[p.id] - p.arrival;
+        const wt = tt - p.burst;
+        sumWT += wt;
+        sumTT += tt;
+        return `
+          <tr>
+            <td><strong style="color:${p.bg}">${p.id}</strong></td>
+            <td>${p.arrival} ms</td>
+            <td>${p.burst} ms</td>
+            <td>${p.prio}</td>
+            <td><strong>${wt} ms</strong></td>
+            <td><strong>${tt} ms</strong></td>
+          </tr>
+        `;
+      }).join('');
+
+      gantt.innerHTML = slices.map((s) => {
+        const pct = ((s.end - s.start) / totalTime) * 100;
+        return `<div class="cs-bar" style="width:${pct}%;background:${s.bg};color:${s.fg}"><span>${s.id}</span><small>${s.start}–${s.end}</small></div>`;
+      }).join('');
+
+      const avgWT = (sumWT / procs.length).toFixed(2).replace('.', ',');
+      const avgTT = (sumTT / procs.length).toFixed(2).replace('.', ',');
+      const note =
+        algo === 'FCFS' ? 'Nota il <strong>convoy effect</strong>: P1 (8 ms) fa aspettare subito P2 e P3 (brevissimi)!' :
+        algo === 'SJF' ? 'SJF garantisce sempre il <strong>tempo medio di attesa minimo</strong> possibile!' :
+        algo === 'PRIO' ? 'Vince chi ha priorità più alta (P2 → P4 → P1 → P3); rischio <em>starvation</em> per P3!' :
+        `Con <strong>Round Robin (q=${qSel.value} ms)</strong> tutti i processi ricevono una risposta rapida (ottimo Response Time)!`;
+
+      metricsEl.innerHTML = `
+        <span><strong>Tempo di attesa medio (WT):</strong> ${avgWT} ms</span>
+        <span><strong>Turnaround medio (TT):</strong> ${avgTT} ms</span>
+        <span style="flex-basis:100%;color:var(--diag-muted)">${note}</span>
+      `;
+    }
+
+    algoBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        algo = b.dataset.algo || 'FCFS';
+        algoBtns.forEach((x) => x.classList.toggle('active', x === b));
+        qWrap.style.display = algo === 'RR' ? 'inline-flex' : 'none';
+        run();
+      });
+    });
+
+    qSel.addEventListener('change', run);
+    run();
+  });
+</script>

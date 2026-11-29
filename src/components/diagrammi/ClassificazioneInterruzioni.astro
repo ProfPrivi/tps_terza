@@ -1,0 +1,58 @@
+---
+---
+<figure class="diagramma-box not-content">
+  <svg viewBox="0 0 820 335" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Classificazione tassonomica delle interruzioni: hardware asincrone (mascherabili e NMI) e software sincrone (eccezioni e system call)">
+    <!-- Nodo Radice -->
+    <rect x="260" y="16" width="300" height="48" rx="12" fill="var(--diag-bg)" stroke="var(--diag-accent)" stroke-width="2.2" />
+    <rect x="260" y="16" width="300" height="48" rx="12" fill="var(--diag-accent-soft)" />
+    <text x="410" y="45" text-anchor="middle" fill="var(--diag-accent)" font-size="15" font-weight="800">INTERRUZIONI (INTERRUPT)</text>
+
+    <!-- Rami principali -->
+    <path d="M 410 64 V 84 H 208 V 104" fill="none" stroke="var(--diag-amber)" stroke-width="2.2" />
+    <path d="M 410 64 V 84 H 612 V 104" fill="none" stroke="var(--diag-purple)" stroke-width="2.2" />
+
+    <!-- Ramo A: Hardware -->
+    <rect x="20" y="104" width="376" height="214" rx="12" fill="var(--diag-surface)" stroke="var(--diag-amber)" stroke-width="1.8" />
+    <text x="208" y="129" text-anchor="middle" fill="var(--diag-amber)" font-size="14" font-weight="800">A. Interruzioni HARDWARE (Esterne)</text>
+    <text x="208" y="148" text-anchor="middle" fill="var(--diag-text)" font-size="11" font-weight="700">ASINCRONE · Segnale elettrico su linee INT / NMI</text>
+    <text x="208" y="165" text-anchor="middle" fill="var(--diag-muted)" font-size="10">Arrivano in qualunque istante, indipendenti dall'istruzione corrente</text>
+
+    <!-- Sottoblocchi Hardware -->
+    <rect x="36" y="180" width="168" height="122" rx="9" fill="var(--diag-bg)" stroke="var(--diag-green)" stroke-width="1.6" />
+    <text x="120" y="201" text-anchor="middle" fill="var(--diag-green)" font-size="11.5" font-weight="800">Mascherabili (INTR)</text>
+    <text x="120" y="217" text-anchor="middle" fill="var(--diag-muted)" font-size="9.5">Posticipabili in sezioni critiche</text>
+    <text x="48" y="239" fill="var(--diag-text)" font-size="10.2">• Tastiera e mouse</text>
+    <text x="48" y="257" fill="var(--diag-text)" font-size="10.2">• Completamento disco</text>
+    <text x="48" y="275" fill="var(--diag-text)" font-size="10.2">• Pacchetti scheda di rete</text>
+    <text x="48" y="293" fill="var(--diag-text)" font-size="10.2">• Timer / Clock di sistema</text>
+
+    <rect x="214" y="180" width="166" height="122" rx="9" fill="var(--diag-bg)" stroke="var(--diag-rose)" stroke-width="1.6" />
+    <text x="297" y="201" text-anchor="middle" fill="var(--diag-rose)" font-size="11.5" font-weight="800">Non Mascherabili (NMI)</text>
+    <text x="297" y="217" text-anchor="middle" fill="var(--diag-muted)" font-size="9.5">Priorità assoluta, mai ignorabili</text>
+    <text x="226" y="242" fill="var(--diag-text)" font-size="10.2">• Guasti hardware gravi</text>
+    <text x="226" y="262" fill="var(--diag-text)" font-size="10.2">• Errori parità memoria</text>
+    <text x="226" y="282" fill="var(--diag-text)" font-size="10.2">• Caduta di alimentazione</text>
+
+    <!-- Ramo B: Software -->
+    <rect x="424" y="104" width="376" height="214" rx="12" fill="var(--diag-surface)" stroke="var(--diag-purple)" stroke-width="1.8" />
+    <text x="612" y="129" text-anchor="middle" fill="var(--diag-purple)" font-size="14" font-weight="800">B. Interruzioni SOFTWARE (Interne)</text>
+    <text x="612" y="148" text-anchor="middle" fill="var(--diag-text)" font-size="11" font-weight="700">SINCRONE · Generate internamente dalla CPU</text>
+    <text x="612" y="165" text-anchor="middle" fill="var(--diag-muted)" font-size="10">Causate esattamente dall'istruzione in esecuzione (riproducibili)</text>
+
+    <!-- Sottoblocchi Software -->
+    <rect x="440" y="180" width="168" height="122" rx="9" fill="var(--diag-bg)" stroke="var(--diag-rose)" stroke-width="1.6" />
+    <text x="524" y="201" text-anchor="middle" fill="var(--diag-rose)" font-size="11.5" font-weight="800">Eccezioni / Errori</text>
+    <text x="524" y="217" text-anchor="middle" fill="var(--diag-muted)" font-size="9.5">Anomalie non intenzionali</text>
+    <text x="452" y="242" fill="var(--diag-text)" font-size="10.2">• Divisione per zero</text>
+    <text x="452" y="262" fill="var(--diag-text)" font-size="10.2">• Codice operativo invalido</text>
+    <text x="452" y="282" fill="var(--diag-text)" font-size="10.2">• Violazione di memoria</text>
+
+    <rect x="618" y="180" width="166" height="122" rx="9" fill="var(--diag-bg)" stroke="var(--diag-accent)" stroke-width="1.6" />
+    <text x="701" y="201" text-anchor="middle" fill="var(--diag-accent)" font-size="11.5" font-weight="800">Trap / System Call</text>
+    <text x="701" y="217" text-anchor="middle" fill="var(--diag-muted)" font-size="9.5">Richieste intenzionali al SO</text>
+    <text x="630" y="242" fill="var(--diag-text)" font-size="10.2">• Istruzione assembly INT</text>
+    <text x="630" y="262" fill="var(--diag-text)" font-size="10.2">• Apertura/lettura file</text>
+    <text x="630" y="282" fill="var(--diag-text)" font-size="10.2">• Passaggio a Kernel Mode</text>
+  </svg>
+  <figcaption class="diagramma-didascalia">Classificazione tassonomica delle interruzioni: hardware esterne asincrone (mascherabili e NMI) e software interne sincrone (eccezioni e System Call).</figcaption>
+</figure>

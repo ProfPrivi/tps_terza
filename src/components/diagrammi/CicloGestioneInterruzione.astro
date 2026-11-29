@@ -1,0 +1,71 @@
+---
+---
+<figure class="diagramma-box not-content">
+  <svg viewBox="0 0 820 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ciclo sequenziale hardware-software di gestione di un'interruzione dal salvataggio PC/PSW alla ISR e rientro IRET">
+    <defs>
+      <marker id="arr-ci" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diag-accent)" />
+      </marker>
+    </defs>
+
+    <!-- Riga superiore: Fasi 1, 2, 3 (Hardware) -->
+    <text x="20" y="24" fill="var(--diag-amber)" font-size="12.5" font-weight="800">FASE HARDWARE (AUTOMATICA NELLA CPU)</text>
+
+    <!-- Passo 1 -->
+    <rect x="20" y="38" width="234" height="96" rx="10" fill="var(--diag-surface)" stroke="var(--diag-amber)" stroke-width="1.8" />
+    <text x="137" y="61" text-anchor="middle" fill="var(--diag-amber)" font-size="12.5" font-weight="800">1. Riconoscimento</text>
+    <text x="137" y="81" text-anchor="middle" fill="var(--diag-text)" font-size="10.5">Al termine di Execute (prima del</text>
+    <text x="137" y="97" text-anchor="middle" fill="var(--diag-text)" font-size="10.5">prossimo Fetch) rileva linea INT</text>
+    <text x="137" y="118" text-anchor="middle" fill="var(--diag-muted)" font-size="10">Invia conferma INTA sul bus</text>
+
+    <line x1="254" y1="86" x2="288" y2="86" stroke="var(--diag-accent)" stroke-width="2.2" marker-end="url(#arr-ci)" />
+
+    <!-- Passo 2 -->
+    <rect x="293" y="38" width="234" height="96" rx="10" fill="var(--diag-surface)" stroke="var(--diag-rose)" stroke-width="1.8" />
+    <text x="410" y="61" text-anchor="middle" fill="var(--diag-rose)" font-size="12.5" font-weight="800">2. Salvataggio su Stack</text>
+    <text x="410" y="81" text-anchor="middle" fill="var(--diag-text)" font-size="10.5">L'hardware salva sullo Stack:</text>
+    <text x="410" y="100" text-anchor="middle" fill="var(--diag-accent)" font-size="11" font-family="monospace" font-weight="700">PC (prossima istruzione)</text>
+    <text x="410" y="118" text-anchor="middle" fill="var(--diag-amber)" font-size="11" font-family="monospace" font-weight="700">PSW (flag e privilegi)</text>
+
+    <line x1="527" y1="86" x2="561" y2="86" stroke="var(--diag-accent)" stroke-width="2.2" marker-end="url(#arr-ci)" />
+
+    <!-- Passo 3 -->
+    <rect x="566" y="38" width="234" height="96" rx="10" fill="var(--diag-surface)" stroke="var(--diag-accent)" stroke-width="1.8" />
+    <text x="683" y="61" text-anchor="middle" fill="var(--diag-accent)" font-size="12.5" font-weight="800">3. Vettore Interruzioni</text>
+    <text x="683" y="81" text-anchor="middle" fill="var(--diag-text)" font-size="10.5">Usa l'ID dell'evento come indice</text>
+    <text x="683" y="97" text-anchor="middle" fill="var(--diag-text)" font-size="10.5">nella tabella dei vettori in RAM</text>
+    <text x="683" y="118" text-anchor="middle" fill="var(--diag-green)" font-size="10.2" font-weight="700">Carica nel PC l'indirizzo ISR</text>
+
+    <!-- Freccia discesa da Passo 3 a Passo 4 -->
+    <line x1="683" y1="134" x2="683" y2="174" stroke="var(--diag-accent)" stroke-width="2.2" marker-end="url(#arr-ci)" />
+
+    <!-- Riga inferiore: Fasi 4, 5 e Ritorno (Software / Kernel) -->
+    <text x="20" y="168" fill="var(--diag-green)" font-size="12.5" font-weight="800">FASE SOFTWARE (SISTEMA OPERATIVO / KERNEL) E RIENTRO TRASPARENTE</text>
+
+    <!-- Passo 4 (destra) -->
+    <rect x="448" y="178" width="352" height="100" rx="10" fill="var(--diag-bg)" stroke="var(--diag-purple)" stroke-width="1.8" />
+    <rect x="448" y="178" width="352" height="100" rx="10" fill="var(--diag-purple-soft)" />
+    <text x="624" y="201" text-anchor="middle" fill="var(--diag-purple)" font-size="13" font-weight="800">4. Esecuzione della ISR (Routine di Servizio)</text>
+    <text x="466" y="222" fill="var(--diag-text)" font-size="10.5">• Salva sullo stack i registri generali usati</text>
+    <text x="466" y="241" fill="var(--diag-text)" font-size="10.5">• Risolve l'evento (es. legge tasto nel buffer)</text>
+    <text x="466" y="260" fill="var(--diag-text)" font-size="10.5">• Ripristina i registri generali dallo stack</text>
+
+    <!-- Freccia da Passo 4 a Passo 5 -->
+    <line x1="448" y1="228" x2="398" y2="228" stroke="var(--diag-accent)" stroke-width="2.2" marker-end="url(#arr-ci)" />
+
+    <!-- Passo 5 (sinistra) -->
+    <rect x="20" y="178" width="372" height="100" rx="10" fill="var(--diag-bg)" stroke="var(--diag-green)" stroke-width="1.8" />
+    <rect x="20" y="178" width="372" height="100" rx="10" fill="var(--diag-green-soft)" />
+    <text x="206" y="201" text-anchor="middle" fill="var(--diag-green)" font-size="13" font-weight="800">5. Rientro con istruzione IRET</text>
+    <text x="206" y="223" text-anchor="middle" fill="var(--diag-text)" font-size="10.5">Estrae (pop) dallo stack i valori originali di PSW e PC</text>
+    <text x="206" y="242" text-anchor="middle" fill="var(--diag-text)" font-size="10.5">e li ricarica nei registri fisici della CPU.</text>
+    <text x="206" y="263" text-anchor="middle" fill="var(--diag-green)" font-size="10.8" font-weight="800">→ Il programma riprende esattamente dov'era!</text>
+
+    <!-- Barra finale -->
+    <rect x="20" y="292" width="780" height="26" rx="6" fill="var(--diag-surface)" stroke="var(--diag-border)" />
+    <text x="410" y="309" text-anchor="middle" fill="var(--diag-muted)" font-size="10.8">
+      Tutto avviene in modo <tspan fill="var(--diag-text)" font-weight="700">totalmente trasparente</tspan>: il programma interrotto non si accorge della pausa e non perde alcun dato.
+    </text>
+  </svg>
+  <figcaption class="diagramma-didascalia">Ciclo completo di gestione di un'interruzione: riconoscimento hardware, salvataggio su stack di PC/PSW, lookup nel Vettore, esecuzione della ISR e rientro tramite IRET.</figcaption>
+</figure>

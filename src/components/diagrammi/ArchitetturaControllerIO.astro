@@ -1,0 +1,65 @@
+---
+---
+<figure class="diagramma-box not-content">
+  <svg viewBox="0 0 820 305" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Architettura hardware di I/O: CPU, Bus di Sistema, Controller con registri e dispositivi a blocchi o a caratteri">
+    <defs>
+      <marker id="arr-io" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diag-accent)" />
+      </marker>
+    </defs>
+
+    <!-- CPU e RAM -->
+    <rect x="20" y="20" width="175" height="62" rx="10" fill="var(--diag-surface)" stroke="var(--diag-accent)" stroke-width="2" />
+    <text x="107" y="47" text-anchor="middle" fill="var(--diag-accent)" font-size="14.5" font-weight="800">CPU</text>
+    <text x="107" y="66" text-anchor="middle" fill="var(--diag-muted)" font-size="10.5">Esegue Device Driver</text>
+
+    <rect x="225" y="20" width="175" height="62" rx="10" fill="var(--diag-surface)" stroke="var(--diag-green)" stroke-width="2" />
+    <text x="312" y="47" text-anchor="middle" fill="var(--diag-green)" font-size="14.5" font-weight="800">Memoria RAM</text>
+    <text x="312" y="66" text-anchor="middle" fill="var(--diag-muted)" font-size="10.5">Buffer di I/O</text>
+
+    <rect x="430" y="20" width="370" height="62" rx="10" fill="var(--diag-amber-soft)" stroke="var(--diag-amber)" stroke-width="1.6" />
+    <text x="615" y="44" text-anchor="middle" fill="var(--diag-amber)" font-size="12" font-weight="800">Indirizzamento dei Controller</text>
+    <text x="615" y="65" text-anchor="middle" fill="var(--diag-text)" font-size="10">Port-Mapped (porte IN/OUT) · Memory-Mapped (spazio RAM)</text>
+
+    <!-- Bus di Sistema -->
+    <rect x="20" y="106" width="780" height="30" rx="6" fill="var(--diag-accent-soft)" stroke="var(--diag-accent)" stroke-width="1.8" />
+    <text x="410" y="126" text-anchor="middle" fill="var(--diag-accent)" font-size="13" font-weight="800">BUS DI SISTEMA (Dati · Indirizzi · Controllo / Linee Interrupt)</text>
+
+    <line x1="107" y1="82" x2="107" y2="106" stroke="var(--diag-accent)" stroke-width="2" />
+    <line x1="312" y1="82" x2="312" y2="106" stroke="var(--diag-green)" stroke-width="2" />
+
+    <!-- Controller 1: A Blocchi -->
+    <line x1="215" y1="136" x2="215" y2="162" stroke="var(--diag-accent)" stroke-width="2" marker-end="url(#arr-io)" />
+    <rect x="20" y="164" width="380" height="122" rx="12" fill="var(--diag-surface)" stroke="var(--diag-green)" stroke-width="1.8" />
+    <text x="210" y="187" text-anchor="middle" fill="var(--diag-green)" font-size="13" font-weight="800">Controller Disco / SSD (Dispositivo a Blocchi)</text>
+
+    <!-- 3 registri -->
+    <g font-size="10.5" font-weight="700" text-anchor="middle">
+      <rect x="36" y="198" width="106" height="34" rx="6" fill="var(--diag-bg)" stroke="var(--diag-amber)" />
+      <text x="89" y="219" fill="var(--diag-amber)">Reg. Controllo</text>
+      <rect x="154" y="198" width="106" height="34" rx="6" fill="var(--diag-bg)" stroke="var(--diag-accent)" />
+      <text x="207" y="219" fill="var(--diag-accent)">Reg. Stato</text>
+      <rect x="272" y="198" width="112" height="34" rx="6" fill="var(--diag-bg)" stroke="var(--diag-green)" />
+      <text x="328" y="219" fill="var(--diag-green)">Buffer Dati</text>
+    </g>
+    <text x="210" y="254" text-anchor="middle" fill="var(--diag-text)" font-size="10.5">Blocchi fissi (512 B – 4 KB) con accesso casuale</text>
+    <text x="210" y="272" text-anchor="middle" fill="var(--diag-muted)" font-size="10.5">Esempi: Hard Disk, SSD, chiavette USB</text>
+
+    <!-- Controller 2: A Caratteri -->
+    <line x1="605" y1="136" x2="605" y2="162" stroke="var(--diag-accent)" stroke-width="2" marker-end="url(#arr-io)" />
+    <rect x="420" y="164" width="380" height="122" rx="12" fill="var(--diag-surface)" stroke="var(--diag-purple)" stroke-width="1.8" />
+    <text x="610" y="187" text-anchor="middle" fill="var(--diag-purple)" font-size="13" font-weight="800">Controller Tastiera / Seriale (A Caratteri)</text>
+
+    <g font-size="10.5" font-weight="700" text-anchor="middle">
+      <rect x="436" y="198" width="106" height="34" rx="6" fill="var(--diag-bg)" stroke="var(--diag-amber)" />
+      <text x="489" y="219" fill="var(--diag-amber)">Reg. Controllo</text>
+      <rect x="554" y="198" width="106" height="34" rx="6" fill="var(--diag-bg)" stroke="var(--diag-accent)" />
+      <text x="607" y="219" fill="var(--diag-accent)">Reg. Stato</text>
+      <rect x="672" y="198" width="112" height="34" rx="6" fill="var(--diag-bg)" stroke="var(--diag-purple)" />
+      <text x="728" y="219" fill="var(--diag-purple)">Reg. Dati (1 B)</text>
+    </g>
+    <text x="610" y="254" text-anchor="middle" fill="var(--diag-text)" font-size="10.5">Flusso sequenziale di singoli byte (senza indirizzi)</text>
+    <text x="610" y="272" text-anchor="middle" fill="var(--diag-muted)" font-size="10.5">Esempi: Tastiera, mouse, stampante, porte seriali</text>
+  </svg>
+  <figcaption class="diagramma-didascalia">Collegamento tra CPU, Bus di Sistema e controllori di periferica dotati di registri di controllo, stato e dati.</figcaption>
+</figure>

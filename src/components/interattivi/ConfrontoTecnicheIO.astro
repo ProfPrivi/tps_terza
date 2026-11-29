@@ -1,0 +1,131 @@
+---
+---
+<div class="widget-lim not-content no-print" data-widget="io-tech">
+  <div class="widget-header">
+    <p class="widget-title">Lavagna Interattiva: Confronto Polling vs Interrupt vs DMA</p>
+    <span class="widget-badge">Impegno della CPU durante il trasferimento di 4 KB</span>
+  </div>
+
+  <div class="io-controls">
+    <button type="button" class="widget-btn active" data-mode="POLL">1. I/O Programmato (Polling)</button>
+    <button type="button" class="widget-btn" data-mode="INT">2. I/O guidato da Interrupt</button>
+    <button type="button" class="widget-btn" data-mode="DMA">3. Accesso Diretto (DMA)</button>
+  </div>
+
+  <div class="io-card" data-role="card"></div>
+</div>
+
+<style>
+  .io-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+  }
+  .io-card {
+    background: var(--diag-surface);
+    border: 1.5px solid var(--diag-border);
+    border-radius: 10px;
+    padding: 1rem;
+  }
+  :global(.io-bar-wrap) {
+    margin: 0.75rem 0;
+  }
+  :global(.io-bar-lbl) {
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+    display: flex;
+    justify-content: space-between;
+  }
+  :global(.io-bar) {
+    display: flex;
+    height: 30px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--diag-border);
+  }
+  :global(.io-seg) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 800;
+  }
+  :global(.io-steps) {
+    margin: 0.75rem 0 0;
+    padding-left: 1.25rem;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+</style>
+
+<script>
+  document.querySelectorAll('[data-widget="io-tech"]').forEach((root) => {
+    const btns = Array.from(root.querySelectorAll('[data-mode]')) as HTMLButtonElement[];
+    const card = root.querySelector('[data-role="card"]') as HTMLElement;
+
+    const modes: Record<string, { title: string; cpuWaste: number; cpuFree: number; color: string; steps: string[] }> = {
+      POLL: {
+        title: 'I/O Programmato (Polling / Attesa Attiva) — CPU quasi completamente sprecata!',
+        cpuWaste: 95,
+        cpuFree: 5,
+        color: 'var(--diag-rose)',
+        steps: [
+          'La CPU invia il comando al controller e inizia un ciclo infinito leggendo il registro di stato ("Sei pronto?").',
+          'Per ogni singolo byte pronto, la CPU lo copia manualmente dal controller alla RAM.',
+          '<strong>Risultato:</strong> la CPU resta bloccata al ~95% in attesa attiva su un dispositivo lentissimo!'
+        ]
+      },
+      INT: {
+        title: 'I/O guidato da Interrupt — Niente attesa attiva, ma un interrupt per ogni byte/word!',
+        cpuWaste: 35,
+        cpuFree: 65,
+        color: 'var(--diag-amber)',
+        steps: [
+          'La CPU avvia la periferica e passa subito a eseguire <strong>altri processi</strong> (niente polling!).',
+          'Appena il controller ha pronto un dato, invia un <strong>interrupt</strong>: la ISR della CPU copia il dato in RAM.',
+          '<strong>Limite:</strong> su dischi veloci da MB/s, interrompere la CPU a ogni singolo byte genererebbe milioni di interrupt al secondo!'
+        ]
+      },
+      DMA: {
+        title: 'Direct Memory Access (DMA) — Trasferimento diretto in blocco, CPU libera al ~98%!',
+        cpuWaste: 4,
+        cpuFree: 96,
+        color: 'var(--diag-green)',
+        steps: [
+          'La CPU programma il <strong>Controller DMA</strong> una sola volta (indirizzo RAM, byte da trasferire, periferica) e torna subito a fare calcoli.',
+          'Il <strong>DMA</strong> trasferisce l\'intero blocco da 4 KB direttamente tra disco e RAM in autonomia (usando il <em>cycle stealing</em> sul bus).',
+          'Solo alla fine di tutti i 4 KB il DMA invia <strong>un unico interrupt</strong> di completamento alla CPU!'
+        ]
+      }
+    };
+
+    function render(mode: string) {
+      const m = modes[mode];
+      card.innerHTML = `
+        <div style="font-weight:800;font-size:1rem;color:${m.color}">${m.title}</div>
+        <div class="io-bar-wrap">
+          <div class="io-bar-lbl">
+            <span>Tempo CPU occupato dall'I/O: ${m.cpuWaste}%</span>
+            <span style="color:var(--diag-green)">CPU libera per altri processi: ${m.cpuFree}%</span>
+          </div>
+          <div class="io-bar">
+            <div class="io-seg" style="width:${m.cpuWaste}%;background:${m.color};color:#07131e">I/O (${m.cpuWaste}%)</div>
+            <div class="io-seg" style="width:${m.cpuFree}%;background:var(--diag-green-soft);color:var(--diag-green)">Utile (${m.cpuFree}%)</div>
+          </div>
+        </div>
+        <ol class="io-steps">${m.steps.map((s) => `<li>${s}</li>`).join('')}</ol>
+      `;
+    }
+
+    btns.forEach((b) => {
+      b.addEventListener('click', () => {
+        btns.forEach((x) => x.classList.toggle('active', x === b));
+        render(b.dataset.mode || 'POLL');
+      });
+    });
+
+    render('POLL');
+  });
+</script>

@@ -1,0 +1,95 @@
+---
+title: "5.2 Architettura di Input/Output: Polling, Interrupt, DMA e strati software"
+description: "Confronto tra I/O programmato (polling), I/O a interruzioni e DMA, struttura a strati del sottosistema software di I/O, device driver, buffering, caching e spooling."
+---
+import ConfrontoTecnicheIO from '/src/components/interattivi/ConfrontoTecnicheIO.astro';
+
+### Introduzione
+
+Ora che sappiamo come è fatto un controllore di periferica, dobbiamo rispondere alla domanda chiave sull'efficienza dell'intero calcolatore: **in che modo vengono trasferiti fisicamente i dati tra il controllore e la memoria RAM senza paralizzare la CPU, e come fa il software del Sistema Operativo a gestire migliaia di periferiche di produttori diversi?**
+
+L'architettura di Input/Output si sviluppa su due piani perfettamente coordinati: un **livello hardware** (l'evoluzione da *Polling* a *Interrupt* fino al **DMA**) e un **livello software a strati** (dai *Device Driver* fino al *Buffering*, *Caching* e *Spooling*). Analizziamoli entrambi in dettaglio.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Le Tre Tecniche Hardware di Gestione dell'I/O
+Esistono tre modalità storiche e architetturali con cui un computer gestisce il trasferimento di dati tra un dispositivo di I/O e la memoria centrale:
+
+1.  **I/O Programmato (*Polling* / Attesa attiva):**
+    La CPU invia il comando al controller e poi resta intrappolata in un ciclo continuo controllando il bit di stato (`Busy/Ready`) del dispositivo. Appena un byte è pronto, la CPU lo copia manualmente in RAM e ripete il ciclo fino alla fine del trasferimento.
+    *   *Valutazione:* Semplicissimo ma **disastroso** su periferiche lente, perché spreca quasi il 100% dei cicli CPU ad aspettare!
+2.  **I/O guidato da Interruzioni (*Interrupt-Driven I/O*):**
+    La CPU invia il comando al controller e poi passa subito ad eseguire altri processi utili. Appena il controller ha un dato pronto, invia un **interrupt hardware**: la CPU esegue brevemente la ISR per copiare il dato in RAM e torna al lavoro precedente.
+    *   *Valutazione:* Elimina l'attesa attiva (ottimo per tastiera, mouse e dispositivi lenti!), ma resta inefficiente per i dischi o le schede di rete ad alta velocità, dove arriverebbero milioni di interrupt al secondo!
+3.  **Accesso Diretto alla Memoria — DMA (*Direct Memory Access*):**
+    Un circuito hardware specializzato — il **Controller DMA** — si fa carico dell'intero trasferimento di grandi blocchi di dati direttamente tra periferica e RAM.
+    *   La CPU programma il DMA con soli tre parametri: *indirizzo sorgente/periferica*, *indirizzo iniziale in RAM* e *numero di byte da trasferire*, poi torna libera di eseguire altri processi!
+    *   Il DMA trasferisce i dati in autonomia usando il Bus di Sistema nei brevi istanti in cui la CPU non lo usa (tecnica detta **Cycle Stealing**, "furto di cicli" di bus).
+    *   Solo quando l'intero blocco (es. 4 KB o 64 KB) è arrivato a destinazione, il DMA invia **un unico interrupt** alla CPU!
+
+<ConfrontoTecnicheIO />
+
+#### 2. La Pila Software dell'Input/Output (Strati del SO)
+Se ogni stampante, disco o scheda video ha registri e comandi diversi, come fa un programma utente (es. un browser) a salvare un file usando sempre la stessa identica funzione `write()`? Grazie a un'**architettura software a strati** che isola la complessità hardware:
+
+1.  **Gestori delle Interruzioni (ISR):** Lo strato più basso; catturano il segnale hardware dal controller/DMA e risvegliano il driver in attesa.
+2.  **Device Driver:** Moduli software specifici forniti dal costruttore della periferica (es. driver della stampante HP o della scheda grafica NVIDIA). Sono i "traduttori ufficiali": conoscono i registri esatti di quello specifico modello hardware e traducono i comandi astratti del SO in operazioni fisiche concrete.
+3.  **Software di I/O indipendente dal dispositivo:** Offre un'interfaccia uniforme a tutto il Sistema Operativo (nomi dei file/dispositivi, controllo permessi, gestione errori, *buffering* e *caching*).
+4.  **Software di I/O in spazio utente:** Le librerie di programmazione (es. `printf`, `scanf`) e i servizi come il gestore delle code di stampa (*Spooler*).
+
+#### 3. Tre Tecniche Software per Ottimizzare le Prestazioni dell'I/O
+Per compensare le differenze di velocità e rendere fluido il sistema, lo strato software dell'I/O impiega tre tecniche fondamentali:
+
+| Tecnica | Come funziona | Scopo principale |
+| :--- | :--- | :--- |
+| **Buffering** | Usa un'area temporanea in RAM (*buffer*) per accumulare i dati in transito tra due dispositivi con velocità diverse (spesso **doppio buffering**: mentre uno si riempie, l'altro viene svuotato). | Assorbire differenze di velocità e adattare dimensioni diverse dei blocchi (es. streaming video). |
+| **Caching** | Mantiene in una memoria veloce (RAM) una **copia** dei dati letti di recente da un dispositivo lento (es. disco). | Evitare letture ripetute su disco se lo stesso dato viene richiesto di nuovo! |
+| **Spooling** | Intercetta l'output destinato a una periferica non condivisibile (es. stampante), lo salva su disco e lo invia ordinatamente in coda un lavoro completo alla volta. | Evitare interferenze tra più processi che usano contemporaneamente la stessa periferica lenta. |
+
+:::tip[Idea chiave]
+L'I/O moderno unisce il meglio di hardware e software: il **DMA** libera la CPU dai grandi trasferimenti di dati, i **Device Driver** nascondono le differenze tra marche e modelli, mentre **Buffering, Caching e Spooling** mascherano la lentezza delle periferiche!
+:::
+
+:::caution[Errore tipico in verifica]
+Non confondere **Buffering** e **Caching**!
+* Un **Buffer** può contenere l'**unica copia** esistente di un dato in transito (es. un carattere appena premuto sulla tastiera o un blocco in scrittura verso il disco).
+* Una **Cache** contiene sempre una **copia temporanea veloce** di un dato che esiste già in forma originale altrove (es. sul disco): serve solo ad accelerare gli accessi futuri!
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Perché per trasferire un file da 50 MB da un disco alla RAM si usa il <em>DMA</em> invece dell'<em>I/O a interruzioni</em> semplice?</summary>
+  <p>Perché con l'I/O a interruzioni semplice la CPU verrebbe interrotta milioni di volte (una per ogni byte/word), mentre il <strong>DMA</strong> trasferisce interi blocchi in autonomia e invia alla CPU <strong>un solo interrupt</strong> a fine trasferimento.</p>
+</details>
+
+<details>
+  <summary><strong>2. Domanda rapida:</strong> Qual è il ruolo di un <em>Device Driver</em> all'interno del Sistema Operativo?</summary>
+  <p>È il modulo software specifico per una determinata periferica che traduce le richieste generiche del Sistema Operativo nei comandi esatti richiesti dai registri hardware di quel modello di controller.</p>
+</details>
+
+<details>
+  <summary><strong>3. Vero o Falso:</strong> Il <em>double buffering</em> (doppio buffer) permette di sovrapporre il caricamento di nuovi dati con l'elaborazione dei dati già arrivati.</summary>
+  <p><strong>Vero.</strong> Mentre il dispositivo riempie il Buffer B, il programma può leggere ed elaborare senza attese i dati già pronti nel Buffer A, scambiandoli a turno.</p>
+</details>
+
+---
+
+### Sintesi
+
+*   **Polling vs Interrupt vs DMA:** Il polling blocca la CPU in attesa attiva; gli interrupt eliminano l'attesa attiva ma sono pesanti per grandi volumi; il **DMA** sposta blocchi direttamente tra periferica e RAM con un solo interrupt finale.
+*   **Strati software I/O:** ISR → *Device Driver* (specifici dell'hardware) → software indipendente dal dispositivo → librerie utente.
+*   **Ottimizzazioni:** *Buffering* (compensa differenze di velocità), *Caching* (copia veloce di dati recenti) e *Spooling* (accodamento su disco per periferiche condivise come le stampanti).
+
+---
+
+### Glossario
+
+*   **DMA (Direct Memory Access):** Meccanismo hardware che consente a un controllore dedicato di trasferire blocchi di dati direttamente tra periferica e RAM senza impegnare la CPU.
+*   **Cycle Stealing:** Tecnica con cui il controller DMA utilizza brevemente il Bus di Sistema per trasferire dati in RAM sottraendo solo pochissimi cicli di accesso alla CPU.
+*   **Device Driver:** Componente software del SO progettato per gestire uno specifico dispositivo hardware nascondendone i dettagli tecnici al resto del sistema.
+*   **Buffering:** Uso di aree di memoria tampone per compensare differenze di velocità o di dimensione tra produttore e consumatore di dati.
+*   **Caching:** Memorizzazione temporanea in memoria veloce di copie di dati già presenti su supporti lenti per velocizzare gli accessi ripetuti.
+*   **Spooling:** Accodamento su disco degli output destinati a una periferica lenta non condivisibile simultaneamente (es. stampante).

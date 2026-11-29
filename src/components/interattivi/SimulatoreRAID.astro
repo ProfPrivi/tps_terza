@@ -1,0 +1,203 @@
+---
+---
+<div class="widget-lim not-content no-print" data-widget="raid-sim">
+  <div class="widget-header">
+    <p class="widget-title">Lavagna Interattiva: Simulatore RAID — "Rompi un Disco!"</p>
+    <span class="widget-badge">4 Dischi da 1 TB · Fault Tolerance dal vivo</span>
+  </div>
+
+  <div class="rd-controls">
+    <button type="button" class="widget-btn active" data-raid="0">RAID 0 (Striping)</button>
+    <button type="button" class="widget-btn" data-raid="1">RAID 1 (Mirroring)</button>
+    <button type="button" class="widget-btn" data-raid="5">RAID 5 (Parità dist.)</button>
+    <button type="button" class="widget-btn" data-raid="6">RAID 6 (Doppia parità)</button>
+    <button type="button" class="widget-btn" data-raid="10">RAID 10 (1+0)</button>
+    <button type="button" class="widget-btn primary" data-act="heal">Ripara tutti i dischi</button>
+  </div>
+
+  <p class="rd-hint">Clicca su uno o più dischi qui sotto per simulare un guasto hardware e verificare se i dati sopravvivono!</p>
+
+  <div class="rd-disks" data-role="disks"></div>
+  <div class="rd-status" data-role="status"></div>
+</div>
+
+<style>
+  .rd-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.7rem;
+  }
+  .rd-hint {
+    margin: 0 0 0.75rem !important;
+    font-size: 0.88rem;
+    color: var(--diag-muted);
+  }
+  .rd-disks {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.65rem;
+    margin-bottom: 0.9rem;
+  }
+  @media (max-width: 640px) {
+    .rd-disks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  :global(.rd-disk) {
+    background: var(--diag-surface);
+    border: 2px solid var(--diag-accent);
+    border-radius: 10px;
+    padding: 0.65rem;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s ease;
+  }
+  :global(.rd-disk:hover) { transform: translateY(-2px); }
+  :global(.rd-disk.dead) {
+    background: var(--diag-rose-soft);
+    border-color: var(--diag-rose);
+    opacity: 0.88;
+  }
+  :global(.rd-dtitle) {
+    font-weight: 800;
+    font-size: 0.9rem;
+    margin-bottom: 0.45rem;
+    color: var(--diag-text);
+  }
+  :global(.rd-block) {
+    margin: 0.25rem 0;
+    padding: 0.28rem;
+    border-radius: 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    background: var(--diag-bg);
+    border: 1px solid var(--diag-border);
+  }
+  :global(.rd-block.par) {
+    background: var(--diag-amber-soft);
+    border-color: var(--diag-amber);
+    color: var(--diag-amber);
+  }
+  :global(.rd-block.mir) {
+    background: var(--diag-green-soft);
+    border-color: var(--diag-green);
+    color: var(--diag-green);
+  }
+  .rd-status {
+    background: var(--diag-surface);
+    border-left: 4px solid var(--diag-green);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    font-size: 0.93rem;
+    line-height: 1.55;
+  }
+</style>
+
+<script>
+  document.querySelectorAll('[data-widget="raid-sim"]').forEach((root) => {
+    const btns = Array.from(root.querySelectorAll('[data-raid]')) as HTMLButtonElement[];
+    const disksEl = root.querySelector('[data-role="disks"]') as HTMLElement;
+    const statusEl = root.querySelector('[data-role="status"]') as HTMLElement;
+
+    type RaidDef = {
+      cap: string;
+      tol: string;
+      blocks: string[][];
+      survives: (dead: boolean[]) => boolean;
+      desc: string;
+    };
+
+    const configs: Record<string, RaidDef> = {
+      '0': {
+        cap: '4 TB (100% utile)',
+        tol: '0 dischi (nessuna ridondanza!)',
+        blocks: [['A1', 'A5'], ['A2', 'A6'], ['A3', 'A7'], ['A4', 'A8']],
+        survives: (d) => d.filter(Boolean).length === 0,
+        desc: 'Massima velocità e 100% di spazio utile, ma basta un solo disco guasto per perdere <strong>tutti i dati</strong>.'
+      },
+      '1': {
+        cap: '2 TB su 2 dischi (50% utile · qui 2 coppie mirror)',
+        tol: '1 disco per coppia',
+        blocks: [['A1', 'A2'], ['A1 (copia)', 'A2 (copia)'], ['B1', 'B2'], ['B1 (copia)', 'B2 (copia)']],
+        survives: (d) => !(d[0] && d[1]) && !(d[2] && d[3]),
+        desc: 'Copia speculare identica (mirroring): altissima sicurezza in lettura e ricostruzione immediata, ma si sacrifica il 50% della capacità.'
+      },
+      '5': {
+        cap: '3 TB (N−1 = 75% utile)',
+        tol: 'Qualsiasi 1 disco guasto',
+        blocks: [['A1', 'B1', 'P(C)'], ['A2', 'P(B)', 'C1'], ['A3', 'B2', 'C2'], ['P(A)', 'B3', 'C3']],
+        survives: (d) => d.filter(Boolean).length <= 1,
+        desc: 'Ottimo equilibrio: striping veloce + <strong>parità distribuita</strong> su tutti i dischi. Resiste alla rottura di 1 disco qualsiasi.'
+      },
+      '6': {
+        cap: '2 TB (N−2 = 50% utile)',
+        tol: 'Qualsiasi 2 dischi guasti!',
+        blocks: [['A1', 'B1', 'P(C)'], ['A2', 'P(B)', 'Q(C)'], ['P(A)', 'Q(B)', 'C1'], ['Q(A)', 'B2', 'C2']],
+        survives: (d) => d.filter(Boolean).length <= 2,
+        desc: 'Usa una <strong>doppia parità indipendente (P e Q)</strong>: sopravvive perfino al guasto simultaneo di 2 dischi qualsiasi!'
+      },
+      '10': {
+        cap: '2 TB (50% utile)',
+        tol: '1 disco per ciascuna coppia mirror',
+        blocks: [['A1', 'A3'], ['A1 (copia)', 'A3 (copia)'], ['A2', 'A4'], ['A2 (copia)', 'A4 (copia)']],
+        survives: (d) => !(d[0] && d[1]) && !(d[2] && d[3]),
+        desc: 'Combina velocità dello striping (RAID 0) e sicurezza del mirroring (RAID 1): ideale per database critici ad alte prestazioni.'
+      }
+    };
+
+    let raid = '0';
+    let dead = [false, false, false, false];
+
+    function render() {
+      const cfg = configs[raid];
+      disksEl.innerHTML = '';
+
+      for (let i = 0; i < 4; i++) {
+        const card = document.createElement('div');
+        card.className = `rd-disk ${dead[i] ? 'dead' : ''}`;
+        const blks = cfg.blocks[i].map((b) => {
+          const cls = b.startsWith('P(') || b.startsWith('Q(') ? 'par' : b.includes('copia') ? 'mir' : '';
+          return `<div class="rd-block ${cls}">${dead[i] ? '✕ GUASTO' : b}</div>`;
+        }).join('');
+        card.innerHTML = `<div class="rd-dtitle">Disco ${i + 1} (1 TB) ${dead[i] ? '💥' : '🟢'}</div>${blks}`;
+        card.addEventListener('click', () => {
+          dead[i] = !dead[i];
+          render();
+        });
+        disksEl.appendChild(card);
+      }
+
+      const deadCount = dead.filter(Boolean).length;
+      const ok = cfg.survives(dead);
+      statusEl.style.borderLeftColor = ok ? 'var(--diag-green)' : 'var(--diag-rose)';
+
+      const verdict = deadCount === 0
+        ? `<strong style="color:var(--diag-green)">🟢 Sistema integro:</strong> tutti i 4 dischi funzionano regolarmente.`
+        : ok
+          ? `<strong style="color:var(--diag-amber)">🟡 Modalità degradata (${deadCount} disco/i guasto/i): I DATI SOPRAVVIVONO!</strong> Il controller ricostruisce al volo i blocchi mancanti.`
+          : `<strong style="color:var(--diag-rose)">🔴 PERDITA TOTALE DEI DATI (${deadCount} disco/i guasto/i)!</strong> Superata la tolleranza ai guasti del RAID ${raid}.`;
+
+      statusEl.innerHTML = `
+        <div>${verdict}</div>
+        <div style="margin-top:0.35rem"><strong>Capacità utile:</strong> ${cfg.cap} · <strong>Tolleranza:</strong> ${cfg.tol}</div>
+        <div style="margin-top:0.25rem;color:var(--diag-muted)">${cfg.desc}</div>
+      `;
+    }
+
+    btns.forEach((b) => {
+      b.addEventListener('click', () => {
+        raid = b.dataset.raid || '0';
+        dead = [false, false, false, false];
+        btns.forEach((x) => x.classList.toggle('active', x === b));
+        render();
+      });
+    });
+
+    root.querySelector('[data-act="heal"]')?.addEventListener('click', () => {
+      dead = [false, false, false, false];
+      render();
+    });
+
+    render();
+  });
+</script>

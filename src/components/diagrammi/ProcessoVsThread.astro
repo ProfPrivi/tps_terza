@@ -1,0 +1,69 @@
+---
+---
+<figure class="diagramma-box not-content">
+  <svg viewBox="0 0 820 315" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Confronto tra processo single-thread e processo multi-thread con risorse condivise e private">
+    <!-- Processo Single-Thread -->
+    <rect x="20" y="16" width="320" height="282" rx="12" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="1.6" />
+    <text x="180" y="42" text-anchor="middle" fill="var(--diag-accent)" font-size="14" font-weight="800">Processo Single-Thread</text>
+    <text x="180" y="59" text-anchor="middle" fill="var(--diag-muted)" font-size="11">Un solo flusso di esecuzione</text>
+
+    <g text-anchor="middle" font-size="11.5" font-weight="700">
+      <rect x="46" y="76" width="84" height="44" rx="7" fill="var(--diag-accent-soft)" stroke="var(--diag-accent)" />
+      <text x="88" y="102" fill="var(--diag-text)">Codice</text>
+
+      <rect x="138" y="76" width="84" height="44" rx="7" fill="var(--diag-accent-soft)" stroke="var(--diag-accent)" />
+      <text x="180" y="102" fill="var(--diag-text)">Dati/Heap</text>
+
+      <rect x="230" y="76" width="84" height="44" rx="7" fill="var(--diag-accent-soft)" stroke="var(--diag-accent)" />
+      <text x="272" y="102" fill="var(--diag-text)">File aperti</text>
+
+      <rect x="46" y="136" width="268" height="42" rx="7" fill="var(--diag-amber-soft)" stroke="var(--diag-amber)" />
+      <text x="180" y="161" fill="var(--diag-amber)">Registri + Program Counter + Stack</text>
+    </g>
+
+    <!-- Singolo filo -->
+    <path d="M 180 186 Q 165 210 180 232 Q 195 254 180 276" fill="none" stroke="var(--diag-green)" stroke-width="4" stroke-linecap="round" />
+    <text x="202" y="236" fill="var(--diag-green)" font-size="12" font-weight="700">Thread unico</text>
+
+    <!-- Processo Multi-Thread -->
+    <rect x="365" y="16" width="435" height="282" rx="12" fill="var(--diag-surface)" stroke="var(--diag-green)" stroke-width="1.8" />
+    <text x="582" y="42" text-anchor="middle" fill="var(--diag-green)" font-size="14" font-weight="800">Processo Multi-Thread (3 Thread)</text>
+    <text x="582" y="59" text-anchor="middle" fill="var(--diag-muted)" font-size="11">Risorse di processo CONDIVISE · Contesto CPU/Stack PRIVATO</text>
+
+    <!-- Area Condivisa -->
+    <rect x="385" y="72" width="395" height="62" rx="9" fill="var(--diag-accent-soft)" stroke="var(--diag-accent)" stroke-width="1.6" />
+    <text x="582" y="92" text-anchor="middle" fill="var(--diag-accent)" font-size="11" font-weight="800">AREA CONDIVISA TRA TUTTI I THREAD DEL PROCESSO</text>
+    <g text-anchor="middle" font-size="11.5" font-weight="700">
+      <rect x="399" y="100" width="114" height="26" rx="5" fill="var(--diag-bg)" stroke="var(--diag-border)" />
+      <text x="456" y="117" fill="var(--diag-text)">Codice (Testo)</text>
+      <rect x="525" y="100" width="114" height="26" rx="5" fill="var(--diag-bg)" stroke="var(--diag-border)" />
+      <text x="582" y="117" fill="var(--diag-text)">Dati &amp; Heap</text>
+      <rect x="651" y="100" width="114" height="26" rx="5" fill="var(--diag-bg)" stroke="var(--diag-border)" />
+      <text x="708" y="117" fill="var(--diag-text)">File &amp; Risorse</text>
+    </g>
+
+    <!-- 3 Aree Private -->
+    <g text-anchor="middle" font-size="11" font-weight="700">
+      <rect x="385" y="148" width="122" height="66" rx="8" fill="var(--diag-amber-soft)" stroke="var(--diag-amber)" />
+      <text x="446" y="168" fill="var(--diag-amber)">Thread 1</text>
+      <text x="446" y="186" fill="var(--diag-text)" font-size="10">PC₁ · Registri₁</text>
+      <text x="446" y="202" fill="var(--diag-text)" font-size="10">Stack privato 1</text>
+
+      <rect x="521" y="148" width="122" height="66" rx="8" fill="var(--diag-amber-soft)" stroke="var(--diag-amber)" />
+      <text x="582" y="168" fill="var(--diag-amber)">Thread 2</text>
+      <text x="582" y="186" fill="var(--diag-text)" font-size="10">PC₂ · Registri₂</text>
+      <text x="582" y="202" fill="var(--diag-text)" font-size="10">Stack privato 2</text>
+
+      <rect x="657" y="148" width="122" height="66" rx="8" fill="var(--diag-amber-soft)" stroke="var(--diag-amber)" />
+      <text x="718" y="168" fill="var(--diag-amber)">Thread 3</text>
+      <text x="718" y="186" fill="var(--diag-text)" font-size="10">PC₃ · Registri₃</text>
+      <text x="718" y="202" fill="var(--diag-text)" font-size="10">Stack privato 3</text>
+    </g>
+
+    <!-- 3 fili ondulati -->
+    <path d="M 446 220 Q 434 242 446 262 Q 458 276 446 286" fill="none" stroke="var(--diag-green)" stroke-width="3.5" stroke-linecap="round" />
+    <path d="M 582 220 Q 570 242 582 262 Q 594 276 582 286" fill="none" stroke="var(--diag-green)" stroke-width="3.5" stroke-linecap="round" />
+    <path d="M 718 220 Q 706 242 718 262 Q 730 276 718 286" fill="none" stroke="var(--diag-green)" stroke-width="3.5" stroke-linecap="round" />
+  </svg>
+  <figcaption class="diagramma-didascalia">In un processo multi-thread tutti i flussi condividono codice, dati, heap e file aperti, ma ognuno possiede il proprio Program Counter, registri e stack privato.</figcaption>
+</figure>

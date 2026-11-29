@@ -1,6 +1,6 @@
 ---
 ---
-<figure class="diagramma-box">
+<figure class="diagramma-box not-content">
   <svg viewBox="0 0 820 295" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Organizzazione della memoria del Monitor Batch e collo di bottiglia I/O nella monoprogrammazione">
     <!-- Box 1: Mappa Memoria Monitor -->
     <rect x="20" y="16" width="260" height="264" rx="12" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="1.5" />
@@ -15,12 +15,13 @@
     <text x="150" y="190" text-anchor="middle" fill="var(--diag-muted)" font-size="11">Un solo programma per volta</text>
     <text x="150" y="207" text-anchor="middle" fill="var(--diag-muted)" font-size="11">($JOB ... $RUN ... $END)</text>
 
-    <text x="150" y="260" text-anchor="middle" fill="var(--diag-muted)" font-size="11">Al termine del Job, il Monitor carica il successivo</text>
+    <text x="150" y="254" text-anchor="middle" fill="var(--diag-muted)" font-size="10">Finito un Job, il Monitor</text>
+    <text x="150" y="268" text-anchor="middle" fill="var(--diag-muted)" font-size="10">carica subito il successivo</text>
 
     <!-- Box 2: Collo di bottiglia I/O -->
     <rect x="300" y="16" width="500" height="264" rx="12" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="1.5" />
     <text x="320" y="42" fill="var(--diag-rose)" font-size="13.5" font-weight="700">Il Collo di Bottiglia dell'Input/Output (CPU quasi sempre ferma!)</text>
-    <text x="320" y="62" fill="var(--diag-muted)" font-size="11.5">Durante la lettura/scrittura su disco o schede, la CPU resta in attesa passiva</text>
+    <text x="320" y="62" fill="var(--diag-muted)" font-size="10.5">Durante la lettura/scrittura su disco o schede, la CPU resta in attesa passiva</text>
 
     <!-- Linea del tempo CPU -->
     <text x="320" y="106" fill="var(--diag-text)" font-size="12" font-weight="700">Attività CPU</text>
@@ -56,8 +57,8 @@
 
     <!-- Nota di sintesi -->
     <rect x="320" y="232" width="460" height="36" rx="8" fill="var(--diag-bg)" stroke="var(--diag-border)" />
-    <text x="550" y="255" text-anchor="middle" fill="var(--diag-text)" font-size="12">
-      Risultato: CPU elettronica usata solo per una piccola frazione del tempo totale!
+    <text x="550" y="255" text-anchor="middle" fill="var(--diag-text)" font-size="11">
+      Risultato: CPU elettronica usata solo per una piccola frazione del tempo!
     </text>
   </svg>
   <figcaption class="diagramma-didascalia">Struttura della RAM nei primi sistemi Batch (Monitor) e inefficienza della monoprogrammazione dovuta alle lunghe attese di I/O.</figcaption>

@@ -1,0 +1,60 @@
+---
+---
+<figure class="diagramma-box not-content">
+  <svg viewBox="0 0 820 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ciclo passo-passo di gestione di un Page Fault nella Memoria Virtuale">
+    <defs>
+      <marker id="arr-pf" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diag-accent)" />
+      </marker>
+    </defs>
+
+    <text x="20" y="24" fill="var(--diag-accent)" font-size="13.5" font-weight="800">GESTIONE DI UN PAGE FAULT (DEMAND PAGING: RAM ↔ DISCO)</text>
+
+    <!-- 1. CPU -->
+    <rect x="20" y="44" width="150" height="72" rx="10" fill="var(--diag-surface)" stroke="var(--diag-accent)" stroke-width="1.8" />
+    <text x="95" y="72" text-anchor="middle" fill="var(--diag-accent)" font-size="13.5" font-weight="800">1. Istruzione CPU</text>
+    <text x="95" y="92" text-anchor="middle" fill="var(--diag-text)" font-size="11">Richiede Pagina P</text>
+    <text x="95" y="107" text-anchor="middle" fill="var(--diag-muted)" font-size="10">(load M)</text>
+
+    <!-- 2. Page Table -->
+    <line x1="170" y1="80" x2="215" y2="80" stroke="var(--diag-accent)" stroke-width="2" marker-end="url(#arr-pf)" />
+    <rect x="220" y="44" width="186" height="90" rx="10" fill="var(--diag-surface)" stroke="var(--diag-rose)" stroke-width="1.8" />
+    <text x="313" y="66" text-anchor="middle" fill="var(--diag-text)" font-size="12.5" font-weight="800">2. Page Table</text>
+    <rect x="236" y="76" width="154" height="24" rx="4" fill="var(--diag-bg)" stroke="var(--diag-border)" />
+    <text x="313" y="92" text-anchor="middle" fill="var(--diag-green)" font-size="10.5" font-family="monospace">Pag 0 → Frame 4 [v=1]</text>
+    <rect x="236" y="104" width="154" height="24" rx="4" fill="var(--diag-rose-soft)" stroke="var(--diag-rose)" />
+    <text x="313" y="120" text-anchor="middle" fill="var(--diag-rose)" font-size="10.5" font-family="monospace" font-weight="700">Pag P → — [v=0 INVALID]</text>
+
+    <!-- 3. Trap al SO -->
+    <line x1="406" y1="116" x2="462" y2="116" stroke="var(--diag-rose)" stroke-width="2.2" marker-end="url(#arr-pf)" />
+    <rect x="468" y="44" width="332" height="90" rx="10" fill="var(--diag-rose-soft)" stroke="var(--diag-rose)" stroke-width="1.8" />
+    <text x="634" y="68" text-anchor="middle" fill="var(--diag-rose)" font-size="13" font-weight="800">3. TRAP: Page Fault al Sistema Operativo</text>
+    <text x="634" y="90" text-anchor="middle" fill="var(--diag-text)" font-size="11.5">Il SO sospende il processo, verifica che</text>
+    <text x="634" y="108" text-anchor="middle" fill="var(--diag-text)" font-size="11.5">l'accesso sia legittimo e individua la pagina</text>
+    <text x="634" y="125" text-anchor="middle" fill="var(--diag-muted)" font-size="10.5">nell'area di swap su disco.</text>
+
+    <!-- 4. Disco -->
+    <line x1="634" y1="134" x2="634" y2="178" stroke="var(--diag-amber)" stroke-width="2.2" marker-end="url(#arr-pf)" />
+    <rect x="520" y="182" width="280" height="72" rx="10" fill="var(--diag-amber-soft)" stroke="var(--diag-amber)" stroke-width="1.8" />
+    <text x="660" y="208" text-anchor="middle" fill="var(--diag-amber)" font-size="13" font-weight="800">4. Memoria Secondaria (Disco / Swap)</text>
+    <text x="660" y="228" text-anchor="middle" fill="var(--diag-text)" font-size="11">Legge la Pagina P dal disco</text>
+    <text x="660" y="244" text-anchor="middle" fill="var(--diag-muted)" font-size="10">(operazione lenta: millisecondi!)</text>
+
+    <!-- 5. Carica in RAM -->
+    <line x1="520" y1="218" x2="452" y2="218" stroke="var(--diag-green)" stroke-width="2.2" marker-end="url(#arr-pf)" />
+    <rect x="220" y="182" width="226" height="72" rx="10" fill="var(--diag-green-soft)" stroke="var(--diag-green)" stroke-width="1.8" />
+    <text x="333" y="207" text-anchor="middle" fill="var(--diag-green)" font-size="13" font-weight="800">5. Carica in un Frame libero</text>
+    <text x="333" y="227" text-anchor="middle" fill="var(--diag-text)" font-size="11">Copia Pagina P nel Frame F in RAM</text>
+    <text x="333" y="243" text-anchor="middle" fill="var(--diag-text)" font-size="10.5">e imposta bit validità <tspan font-weight="800">v = 1</tspan></text>
+
+    <!-- 6. Ripresa -->
+    <line x1="313" y1="182" x2="313" y2="138" stroke="var(--diag-green)" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-pf)" />
+    <line x1="220" y1="218" x2="95" y2="218" stroke="var(--diag-green)" stroke-width="2" />
+    <line x1="95" y1="218" x2="95" y2="120" stroke="var(--diag-green)" stroke-width="2.2" marker-end="url(#arr-pf)" />
+    <rect x="20" y="274" width="780" height="40" rx="8" fill="var(--diag-surface)" stroke="var(--diag-border)" />
+    <text x="410" y="299" text-anchor="middle" fill="var(--diag-text)" font-size="12">
+      <tspan fill="var(--diag-green)" font-weight="800">6. Riesecuzione trasparente:</tspan> il processo torna Ready e ripete l'istruzione che ora trova la pagina in RAM!
+    </text>
+  </svg>
+  <figcaption class="diagramma-didascalia">Le 6 fasi della gestione di un Page Fault nel Demand Paging: dal bit di presenza non valido (v=0) al caricamento dal disco e ripresa dell'istruzione.</figcaption>
+</figure>

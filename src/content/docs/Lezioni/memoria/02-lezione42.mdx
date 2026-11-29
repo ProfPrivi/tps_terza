@@ -1,0 +1,95 @@
+---
+title: "4.2 La rilocazione dei processi e la catena di programmazione"
+description: "Catena di programmazione (compilatore, assemblatore, linker, loader), i tre momenti di address binding e differenza tra rilocazione statica e dinamica."
+---
+import CatenaProgrammazioneBinding from '/src/components/diagrammi/CatenaProgrammazioneBinding.astro';
+
+### Introduzione
+
+Quando scriviamo un programma in un linguaggio ad alto livello (come C, Java o Python), usiamo nomi simbolici comodi per l'essere umano — ad esempio `int totale = 0;` — senza mai preoccuparci di sapere in quale cella fisica della memoria RAM verrà salvata la variabile `totale`. Eppure, nel momento in cui la CPU esegue il codice macchina, ogni istruzione deve sapere **esattamente** da quale indirizzo numerico prelevare o scrivere i dati.
+
+Il percorso che trasforma un file sorgente testuale in un processo operativo in RAM si chiama **catena di programmazione**, e la trasformazione dei nomi simbolici in indirizzi fisici reali prende il nome di **rilocazione** (o *address binding*). In questa lezione seguiremo passo dopo passo questo percorso e confronteremo i tre momenti in cui può avvenire il legame tra indirizzi logici e fisici.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Le fasi della Catena di Programmazione
+Prima di poter essere eseguito dalla CPU, un programma scritto dal programmatore attraversa quattro strumenti software fondamentali:
+
+1.  **Compilatore (o Assemblatore):** Traduce il *codice sorgente* (scritto con nomi simbolici di variabili e funzioni) in un **modulo oggetto** (`.o` / `.obj`) in codice macchina. Poiché il compilatore non sa dove il programma verrà caricato in RAM, sostituisce i nomi simbolici con **indirizzi rilocabili** (espressi come distanza relativa dall'inizio del modulo, es. *"14 byte dopo l'inizio del modulo"*).
+2.  **Linker (Collegatore):** Un programma reale è quasi sempre diviso in più moduli oggetto e utilizza funzioni già pronte contenute nelle **librerie di sistema** (es. funzioni matematiche o di stampa). Il *Linker* unisce tutti i moduli oggetto e le librerie in un unico **file eseguibile** (`.exe` su Windows, ELF su Linux), risolvendo i riferimenti incrociati tra un file e l'altro.
+3.  **Loader (Caricatore):** È un componente del Sistema Operativo che, quando l'utente lancia l'eseguibile, lo preleva dal disco, gli assegna uno spazio in RAM e lo carica in memoria centrale per trasformarlo in processo.
+4.  **Esecuzione (con MMU e librerie dinamiche):** La CPU esegue le istruzioni del processo caricato in RAM. Nei sistemi moderni esiste anche il **linking dinamico** (file `.dll` su Windows, `.so` su Linux): le librerie di sistema non vengono copiate dentro ogni singolo eseguibile, ma caricate in RAM una sola volta al momento dell'esecuzione e condivise tra più processi, risparmiando enormemente spazio su disco e in memoria!
+
+#### 2. I Tre Momenti di Associazione degli Indirizzi (*Address Binding*)
+Quando esattamente gli indirizzi rilocabili del programma vengono trasformati in **indirizzi fisici definitivi**? Esistono tre possibili strategie:
+
+*   **1. Associazione a tempo di compilazione (*Compile-Time Binding*):**
+    Se già al momento della compilazione si conosce con certezza l'indirizzo fisico esatto in cui risiederà il programma, il compilatore genera direttamente **codice assoluto** (indirizzi fisici fissi).
+    *   *Limite:* Se in seguito si vuole spostare il programma in un'altra zona di RAM, bisogna **ricompilare** l'intero codice! È usato solo in piccoli sistemi *embedded* o microcontrollori senza multiprogrammazione.
+*   **2. Associazione a tempo di caricamento (*Load-Time Binding*):**
+    Il compilatore genera **codice rilocabile** (indirizzi relativi a `0`). Quando il programma viene avviato, è il **Loader** a scegliere una zona libera in RAM (es. a partire dall'indirizzo `20.000`) e a sommare `20.000` a tutti gli indirizzi del codice mentre lo copia in memoria (**rilocazione statica**).
+    *   *Limite:* Una volta caricato in RAM, il processo resta "inchiodato" in quella zona fino al termine: non può essere spostato (compattato) né ricaricato in un altro punto dopo uno *swapping*!
+*   **3. Associazione a tempo di esecuzione (*Execution-Time Binding*):**
+    Il processo viene caricato in RAM lasciando in memoria gli indirizzi logici relativi a `0`. La conversione in indirizzo fisico avviene **istruzione per istruzione mentre il programma gira**, grazie all'hardware della **MMU** (sommando il Registro Base o usando la Page Table). Questa è la **rilocazione dinamica**.
+    *   *Vantaggio decisivo:* Il Sistema Operativo può spostare liberamente il processo in un'altra zona di RAM (basta aggiornare il Registro Base nel PCB!), rendendo possibili **compattazione, swapping e memoria virtuale**.
+
+<CatenaProgrammazioneBinding />
+
+#### 3. Rilocazione Statica vs Rilocazione Dinamica
+
+| Caratteristica | Rilocazione Statica (Load-Time) | Rilocazione Dinamica (Execution-Time) |
+| :--- | :--- | :--- |
+| **Chi traduce gli indirizzi?** | Il **Loader** (software) una sola volta al lancio | La **MMU** (hardware) a ogni accesso in memoria |
+| **Costi hardware** | Nessun hardware extra necessario | Richiede la MMU nella CPU |
+| **Spostamento processo in RAM** | **Impossibile** dopo il caricamento | **Possibile** in qualsiasi momento (basta aggiornare la MMU) |
+| **Protezione della memoria** | Non garantita nativamente | Garantita a ogni istruzione (controllo Limite) |
+| **Utilizzo nei SO moderni** | Abbandonata nei PC/Server | **Standard universale** (Windows, Linux, macOS) |
+
+:::tip[Idea chiave]
+La **rilocazione dinamica** (a tempo di esecuzione tramite MMU) è la chiave della flessibilità dei SO moderni: permette al Sistema Operativo di spostare i processi in RAM senza dover mai riscrivere una sola istruzione del loro codice!
+:::
+
+:::caution[Errore tipico in verifica]
+Non confondere i compiti di **Linker** e **Loader**:
+* Il **Linker** lavora *prima* del lancio del programma: unisce i moduli oggetto e le librerie per creare il **file eseguibile su disco**.
+* Il **Loader** lavora *al momento del lancio*: prende il file eseguibile dal disco e lo carica nella **memoria RAM** per farlo diventare un processo.
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Quali strumenti software trasforma il codice sorgente in file eseguibile su disco e chi lo carica poi in RAM?</summary>
+  <p>Il <strong>Compilatore</strong> crea i moduli oggetto, il <strong>Linker</strong> li collega con le librerie generando il file eseguibile su disco, e il <strong>Loader</strong> lo carica infine nella RAM.</p>
+</details>
+
+<details>
+  <summary><strong>2. Domanda rapida:</strong> Quale tipo di rilocazione è indispensabile se il Sistema Operativo vuole spostare un processo in un'altra zona di RAM durante l'esecuzione?</summary>
+  <p>La <strong>rilocazione dinamica</strong> (<em>Execution-Time Binding</em>), realizzata via hardware dalla MMU.</p>
+</details>
+
+<details>
+  <summary><strong>3. Vero o Falso:</strong> Con il linking dinamico (librerie <code>.dll</code> o <code>.so</code>), ogni file eseguibile su disco deve contenere al proprio interno una copia privata completa di tutte le librerie di sistema.</summary>
+  <p><strong>Falso.</strong> È esattamente l'opposto: con il linking dinamico le librerie restano esterne e vengono caricate in RAM una sola volta per essere condivise da tutti i programmi che le usano.</p>
+</details>
+
+---
+
+### Sintesi
+
+*   **Catena di programmazione:** Sorgente (indirizzi simbolici) → Compilatore → Modulo oggetto (indirizzi rilocabili) → Linker (+ librerie) → File eseguibile → Loader → RAM.
+*   **Address Binding:** L'associazione tra indirizzi logici e fisici può avvenire a *Compile-Time* (codice assoluto), *Load-Time* (rilocazione statica) o *Execution-Time* (rilocazione dinamica).
+*   **Rilocazione dinamica:** Effettuata dall'hardware (MMU) a tempo di esecuzione, è lo standard dei SO moderni perché consente protezione, swapping e spostamento libero dei processi in RAM.
+*   **Linking dinamico:** Permette a più processi di condividere le stesse librerie in RAM (`.dll` / `.so`), riducendo il peso dei file eseguibili.
+
+---
+
+### Glossario
+
+*   **Catena di programmazione:** Sequenza di strumenti software (compilatore, assemblatore, linker, loader) che trasforma il codice sorgente in un processo eseguibile in RAM.
+*   **Linker (Collegatore):** Programma che unisce uno o più moduli oggetto con le librerie necessarie per produrre un file eseguibile completo.
+*   **Loader (Caricatore):** Componente del Sistema Operativo incaricato di caricare un file eseguibile dal disco alla memoria centrale.
+*   **Address Binding (Rilocazione):** Processo di associazione degli indirizzi simbolici o relativi di un programma agli indirizzi fisici effettivi della memoria RAM.
+*   **Rilocazione statica:** Traduzione degli indirizzi effettuata una sola volta prima dell'esecuzione (a *compile-time* o *load-time*), che impedisce successivi spostamenti del processo.
+*   **Rilocazione dinamica:** Traduzione continua degli indirizzi logici in fisici durante l'esecuzione del programma tramite la MMU.

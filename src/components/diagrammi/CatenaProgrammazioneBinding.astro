@@ -1,0 +1,82 @@
+---
+---
+<figure class="diagramma-box not-content">
+  <svg viewBox="0 0 820 315" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Catena di programmazione dal codice sorgente alla RAM con i tre momenti di address binding">
+    <defs>
+      <marker id="arr-cat" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diag-accent)" />
+      </marker>
+    </defs>
+
+    <text x="20" y="24" fill="var(--diag-accent)" font-size="13" font-weight="800">LA CATENA DI PROGRAMMAZIONE (SORGENTE → ESECUZIONE IN RAM)</text>
+
+    <!-- Pipeline orizzontale -->
+    <g text-anchor="middle">
+      <rect x="20" y="42" width="118" height="68" rx="9" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="1.6" />
+      <text x="79" y="68" fill="var(--diag-text)" font-size="12.5" font-weight="700">Sorgente</text>
+      <text x="79" y="86" fill="var(--diag-muted)" font-size="10">Indirizzi simbolici</text>
+      <text x="79" y="100" fill="var(--diag-accent)" font-size="10" font-family="monospace">int x = 5;</text>
+
+      <line x1="138" y1="76" x2="176" y2="76" stroke="var(--diag-accent)" stroke-width="2" marker-end="url(#arr-cat)" />
+      <text x="157" y="66" fill="var(--diag-amber)" font-size="9.5" font-weight="700">Compila</text>
+
+      <rect x="180" y="42" width="128" height="68" rx="9" fill="var(--diag-surface)" stroke="var(--diag-amber)" stroke-width="1.6" />
+      <text x="244" y="68" fill="var(--diag-amber)" font-size="12.5" font-weight="700">Modulo Oggetto</text>
+      <text x="244" y="86" fill="var(--diag-muted)" font-size="10">Indirizzi rilocabili</text>
+      <text x="244" y="100" fill="var(--diag-text)" font-size="10" font-family="monospace">(+14 byte da inizio)</text>
+
+      <line x1="308" y1="76" x2="346" y2="76" stroke="var(--diag-accent)" stroke-width="2" marker-end="url(#arr-cat)" />
+      <text x="327" y="66" fill="var(--diag-purple)" font-size="9.5" font-weight="700">Linker</text>
+
+      <rect x="350" y="42" width="136" height="68" rx="9" fill="var(--diag-surface)" stroke="var(--diag-purple)" stroke-width="1.6" />
+      <text x="418" y="68" fill="var(--diag-purple)" font-size="12.5" font-weight="700">File Eseguibile</text>
+      <text x="418" y="86" fill="var(--diag-muted)" font-size="10">Unisce moduli + librerie</text>
+      <text x="418" y="100" fill="var(--diag-text)" font-size="10" font-family="monospace">programma.exe</text>
+
+      <line x1="486" y1="76" x2="524" y2="76" stroke="var(--diag-accent)" stroke-width="2" marker-end="url(#arr-cat)" />
+      <text x="505" y="66" fill="var(--diag-green)" font-size="9.5" font-weight="700">Loader</text>
+
+      <rect x="528" y="42" width="126" height="68" rx="9" fill="var(--diag-green-soft)" stroke="var(--diag-green)" stroke-width="1.8" />
+      <text x="591" y="68" fill="var(--diag-green)" font-size="12.5" font-weight="800">Processo in RAM</text>
+      <text x="591" y="86" fill="var(--diag-text)" font-size="10">Caricato in memoria</text>
+      <text x="591" y="100" fill="var(--diag-muted)" font-size="10">(pronto per CPU)</text>
+
+      <line x1="654" y1="76" x2="684" y2="76" stroke="var(--diag-accent)" stroke-width="2" marker-end="url(#arr-cat)" />
+
+      <rect x="688" y="42" width="112" height="68" rx="9" fill="var(--diag-accent-soft)" stroke="var(--diag-accent)" stroke-width="1.8" />
+      <text x="744" y="68" fill="var(--diag-accent)" font-size="12.5" font-weight="800">Esecuzione</text>
+      <text x="744" y="86" fill="var(--diag-text)" font-size="10">MMU traduce</text>
+      <text x="744" y="100" fill="var(--diag-text)" font-size="10">a tempo reale</text>
+    </g>
+
+    <line x1="20" y1="132" x2="800" y2="132" stroke="var(--diag-border)" stroke-width="1" />
+
+    <!-- I 3 momenti di Address Binding -->
+    <text x="20" y="156" fill="var(--diag-accent)" font-size="13" font-weight="800">I TRE MOMENTI DI ASSOCIAZIONE DEGLI INDIRIZZI (ADDRESS BINDING)</text>
+
+    <rect x="20" y="172" width="246" height="126" rx="10" fill="var(--diag-surface)" stroke="var(--diag-rose)" stroke-width="1.6" />
+    <text x="143" y="196" text-anchor="middle" fill="var(--diag-rose)" font-size="13" font-weight="800">1. Compile Time</text>
+    <text x="143" y="214" text-anchor="middle" fill="var(--diag-muted)" font-size="10.5">(Rilocazione statica assoluta)</text>
+    <text x="143" y="236" text-anchor="middle" fill="var(--diag-text)" font-size="11">Indirizzi fisici fissati già</text>
+    <text x="143" y="252" text-anchor="middle" fill="var(--diag-text)" font-size="11">dal compilatore. Se cambia</text>
+    <text x="143" y="268" text-anchor="middle" fill="var(--diag-text)" font-size="11">zona RAM va ricompilato!</text>
+    <text x="143" y="287" text-anchor="middle" fill="var(--diag-rose)" font-size="10" font-weight="700">✗ Rigido (solo sistemi embedded)</text>
+
+    <rect x="287" y="172" width="246" height="126" rx="10" fill="var(--diag-surface)" stroke="var(--diag-amber)" stroke-width="1.6" />
+    <text x="410" y="196" text-anchor="middle" fill="var(--diag-amber)" font-size="13" font-weight="800">2. Load Time</text>
+    <text x="410" y="214" text-anchor="middle" fill="var(--diag-muted)" font-size="10.5">(Rilocazione al caricamento)</text>
+    <text x="410" y="236" text-anchor="middle" fill="var(--diag-text)" font-size="11">Il Loader calcola gli indirizzi</text>
+    <text x="410" y="252" text-anchor="middle" fill="var(--diag-text)" font-size="11">fisici al momento del lancio.</text>
+    <text x="410" y="268" text-anchor="middle" fill="var(--diag-text)" font-size="11">Poi il processo non può più</text>
+    <text x="410" y="287" text-anchor="middle" fill="var(--diag-amber)" font-size="10" font-weight="700">spostarsi in RAM durante l'esecuzione</text>
+
+    <rect x="554" y="172" width="246" height="126" rx="10" fill="var(--diag-green-soft)" stroke="var(--diag-green)" stroke-width="1.8" />
+    <text x="677" y="196" text-anchor="middle" fill="var(--diag-green)" font-size="13" font-weight="800">3. Execution Time</text>
+    <text x="677" y="214" text-anchor="middle" fill="var(--diag-text)" font-size="10.5">(Rilocazione dinamica via MMU)</text>
+    <text x="677" y="236" text-anchor="middle" fill="var(--diag-text)" font-size="11">La MMU traduce ogni indirizzo</text>
+    <text x="677" y="252" text-anchor="middle" fill="var(--diag-text)" font-size="11">mentre il programma gira.</text>
+    <text x="677" y="268" text-anchor="middle" fill="var(--diag-text)" font-size="11">Permette swapping e spostamenti!</text>
+    <text x="677" y="287" text-anchor="middle" fill="var(--diag-green)" font-size="10" font-weight="800">✓ Standard dei SO moderni</text>
+  </svg>
+  <figcaption class="diagramma-didascalia">Catena di programmazione (Compilatore → Linker → Loader) e confronto tra i tre momenti di associazione degli indirizzi (Address Binding).</figcaption>
+</figure>

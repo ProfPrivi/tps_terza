@@ -1,7 +1,7 @@
 ---
 ---
-<figure class="diagramma-box">
-  <svg viewBox="0 0 820 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Separazione tra Modalità Utente e Modalità Supervisore (Kernel Mode) e ruolo delle System Call">
+<figure class="diagramma-box not-content">
+  <svg viewBox="0 0 820 375" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Separazione tra Modalità Utente e Modalità Supervisore (Kernel Mode) e ruolo delle System Call">
     <defs>
       <marker id="arr-uk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
         <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diag-accent)" />
@@ -9,53 +9,55 @@
     </defs>
 
     <!-- Fascia USER MODE -->
-    <rect x="20" y="16" width="780" height="148" rx="12" fill="var(--diag-surface)" stroke="var(--diag-green)" stroke-width="1.8" />
-    <rect x="34" y="28" width="230" height="24" rx="6" fill="var(--diag-green-soft)" stroke="var(--diag-green)" />
-    <text x="149" y="44" text-anchor="middle" fill="var(--diag-green)" font-size="11.5" font-weight="700">MODALITÀ UTENTE (Privilegi limitati)</text>
+    <rect x="20" y="16" width="780" height="142" rx="12" fill="var(--diag-surface)" stroke="var(--diag-green)" stroke-width="1.8" />
+    <rect x="34" y="28" width="244" height="24" rx="6" fill="var(--diag-green-soft)" stroke="var(--diag-green)" />
+    <text x="156" y="44" text-anchor="middle" fill="var(--diag-green)" font-size="11.5" font-weight="700">MODALITÀ UTENTE (Privilegi limitati)</text>
     <text x="782" y="44" text-anchor="end" fill="var(--diag-muted)" font-size="11">Istruzioni pericolose bloccate dalla CPU</text>
 
     <!-- Blocchi User Mode -->
-    <rect x="44" y="68" width="160" height="74" rx="10" fill="var(--diag-bg)" stroke="var(--diag-border)" stroke-width="1.5" />
-    <text x="124" y="96" text-anchor="middle" fill="var(--diag-text)" font-size="13.5" font-weight="700">Utente Finale</text>
-    <text x="124" y="116" text-anchor="middle" fill="var(--diag-muted)" font-size="11">Usa Shell (CLI)</text>
-    <text x="124" y="131" text-anchor="middle" fill="var(--diag-muted)" font-size="11">o Interfaccia GUI</text>
+    <rect x="44" y="66" width="160" height="74" rx="10" fill="var(--diag-bg)" stroke="var(--diag-border)" stroke-width="1.5" />
+    <text x="124" y="94" text-anchor="middle" fill="var(--diag-text)" font-size="13.5" font-weight="700">Utente Finale</text>
+    <text x="124" y="114" text-anchor="middle" fill="var(--diag-muted)" font-size="11">Usa Shell (CLI)</text>
+    <text x="124" y="129" text-anchor="middle" fill="var(--diag-muted)" font-size="11">o Interfaccia GUI</text>
 
-    <line x1="204" y1="105" x2="246" y2="105" stroke="var(--diag-accent)" stroke-width="2" marker-end="url(#arr-uk)" />
+    <line x1="204" y1="103" x2="246" y2="103" stroke="var(--diag-accent)" stroke-width="2" marker-end="url(#arr-uk)" />
 
-    <rect x="252" y="68" width="245" height="74" rx="10" fill="var(--diag-bg)" stroke="var(--diag-accent)" stroke-width="1.6" />
-    <text x="374" y="94" text-anchor="middle" fill="var(--diag-accent)" font-size="13.5" font-weight="700">Software Applicativo</text>
-    <text x="374" y="114" text-anchor="middle" fill="var(--diag-text)" font-size="11.5">Browser, Word, Videogiochi, CAD</text>
-    <text x="374" y="131" text-anchor="middle" fill="var(--diag-muted)" font-size="10.5">(Richiedono servizi al SO)</text>
+    <rect x="252" y="66" width="245" height="74" rx="10" fill="var(--diag-bg)" stroke="var(--diag-accent)" stroke-width="1.6" />
+    <text x="374" y="92" text-anchor="middle" fill="var(--diag-accent)" font-size="13.5" font-weight="700">Software Applicativo</text>
+    <text x="374" y="112" text-anchor="middle" fill="var(--diag-text)" font-size="11.5">Browser, Word, Videogiochi, CAD</text>
+    <text x="374" y="129" text-anchor="middle" fill="var(--diag-muted)" font-size="10.5">(Richiedono servizi al SO)</text>
 
-    <rect x="525" y="68" width="250" height="74" rx="10" fill="var(--diag-bg)" stroke="var(--diag-purple)" stroke-width="1.6" />
-    <text x="650" y="94" text-anchor="middle" fill="var(--diag-purple)" font-size="13.5" font-weight="700">Software di Sistema</text>
-    <text x="650" y="114" text-anchor="middle" fill="var(--diag-text)" font-size="11.5">Compilatori, Editor, Debugger, Shell</text>
-    <text x="650" y="131" text-anchor="middle" fill="var(--diag-muted)" font-size="10.5">(Girano anch'essi in User Mode)</text>
+    <rect x="525" y="66" width="250" height="74" rx="10" fill="var(--diag-bg)" stroke="var(--diag-purple)" stroke-width="1.6" />
+    <text x="650" y="92" text-anchor="middle" fill="var(--diag-purple)" font-size="13.5" font-weight="700">Software di Sistema</text>
+    <text x="650" y="112" text-anchor="middle" fill="var(--diag-text)" font-size="11.5">Compilatori, Editor, Debugger, Shell</text>
+    <text x="650" y="129" text-anchor="middle" fill="var(--diag-muted)" font-size="10.5">(Girano anch'essi in User Mode)</text>
 
-    <!-- Barriera System Call / API -->
-    <line x1="20" y1="184" x2="800" y2="184" stroke="var(--diag-amber)" stroke-width="2.5" stroke-dasharray="8 5" />
-    <rect x="250" y="167" width="320" height="34" rx="17" fill="var(--diag-amber-soft)" stroke="var(--diag-amber)" stroke-width="2" />
-    <text x="410" y="189" text-anchor="middle" fill="var(--diag-amber)" font-size="12.5" font-weight="700">SYSTEM CALL / API  (Read, Write, Open...)</text>
+    <!-- Fascia KERNEL MODE (disegnata prima delle frecce di attraversamento!) -->
+    <rect x="20" y="236" width="780" height="122" rx="12" fill="var(--diag-surface-2)" stroke="var(--diag-rose)" stroke-width="1.8" />
+    <rect x="34" y="248" width="290" height="24" rx="6" fill="var(--diag-rose-soft)" stroke="var(--diag-rose)" />
+    <text x="179" y="264" text-anchor="middle" fill="var(--diag-rose)" font-size="11.5" font-weight="700">MODALITÀ RISERVATA / KERNEL (Poteri totali)</text>
+    <text x="782" y="264" text-anchor="end" fill="var(--diag-muted)" font-size="11">Accesso completo all'hardware</text>
 
-    <!-- Frecce attraversamento -->
-    <line x1="374" y1="142" x2="374" y2="165" stroke="var(--diag-accent)" stroke-width="2" marker-end="url(#arr-uk)" />
-    <line x1="410" y1="201" x2="410" y2="224" stroke="var(--diag-accent)" stroke-width="2" marker-end="url(#arr-uk)" />
+    <rect x="44" y="286" width="340" height="58" rx="9" fill="var(--diag-bg)" stroke="var(--diag-rose)" stroke-width="1.6" />
+    <text x="214" y="311" text-anchor="middle" fill="var(--diag-text)" font-size="13.5" font-weight="700">Kernel del Sistema Operativo</text>
+    <text x="214" y="330" text-anchor="middle" fill="var(--diag-muted)" font-size="10.2">Residente in RAM · Esegue le richieste in sicurezza</text>
 
-    <!-- Fascia KERNEL MODE -->
-    <rect x="20" y="206" width="780" height="120" rx="12" fill="var(--diag-surface-2)" stroke="var(--diag-rose)" stroke-width="1.8" />
-    <rect x="34" y="218" width="278" height="24" rx="6" fill="var(--diag-rose-soft)" stroke="var(--diag-rose)" />
-    <text x="173" y="234" text-anchor="middle" fill="var(--diag-rose)" font-size="11.5" font-weight="700">MODALITÀ RISERVATA / KERNEL (Poteri totali)</text>
-    <text x="782" y="234" text-anchor="end" fill="var(--diag-muted)" font-size="11">Accesso completo all'hardware</text>
+    <line x1="384" y1="315" x2="430" y2="315" stroke="var(--diag-accent)" stroke-width="2" marker-end="url(#arr-uk)" />
 
-    <rect x="44" y="254" width="340" height="58" rx="9" fill="var(--diag-bg)" stroke="var(--diag-rose)" stroke-width="1.6" />
-    <text x="214" y="279" text-anchor="middle" fill="var(--diag-text)" font-size="13.5" font-weight="700">Kernel del Sistema Operativo</text>
-    <text x="214" y="298" text-anchor="middle" fill="var(--diag-muted)" font-size="11">Sempre residente in RAM · Esegue le richieste in sicurezza</text>
+    <rect x="436" y="286" width="340" height="58" rx="9" fill="var(--diag-bg)" stroke="var(--diag-amber)" stroke-width="1.6" />
+    <text x="606" y="311" text-anchor="middle" fill="var(--diag-amber)" font-size="13.5" font-weight="700">Hardware Fisico</text>
+    <text x="606" y="330" text-anchor="middle" fill="var(--diag-muted)" font-size="10.2">CPU · RAM · Dischi · Schede di rete · Periferiche</text>
 
-    <line x1="384" y1="283" x2="430" y2="283" stroke="var(--diag-accent)" stroke-width="2" marker-end="url(#arr-uk)" />
+    <!-- Barriera System Call / API (linea tratteggiata spezzata ai lati, mai sotto il testo!) -->
+    <line x1="20" y1="197" x2="236" y2="197" stroke="var(--diag-amber)" stroke-width="2.5" stroke-dasharray="8 5" />
+    <line x1="584" y1="197" x2="800" y2="197" stroke="var(--diag-amber)" stroke-width="2.5" stroke-dasharray="8 5" />
+    <rect x="242" y="180" width="336" height="34" rx="17" fill="var(--diag-bg)" stroke="var(--diag-amber)" stroke-width="2" />
+    <rect x="242" y="180" width="336" height="34" rx="17" fill="var(--diag-amber-soft)" />
+    <text x="410" y="202" text-anchor="middle" fill="var(--diag-amber)" font-size="12.5" font-weight="800">SYSTEM CALL / API (Read, Write, Open...)</text>
 
-    <rect x="436" y="254" width="340" height="58" rx="9" fill="var(--diag-bg)" stroke="var(--diag-amber)" stroke-width="1.6" />
-    <text x="606" y="279" text-anchor="middle" fill="var(--diag-amber)" font-size="13.5" font-weight="700">Hardware Fisico</text>
-    <text x="606" y="298" text-anchor="middle" fill="var(--diag-muted)" font-size="11">CPU · Memoria RAM · Dischi · Schede di rete · Periferiche</text>
+    <!-- Frecce di attraversamento (sopra i riquadri, pulite fino al Kernel) -->
+    <line x1="374" y1="140" x2="374" y2="177" stroke="var(--diag-accent)" stroke-width="2.2" marker-end="url(#arr-uk)" />
+    <line x1="340" y1="214" x2="340" y2="282" stroke="var(--diag-accent)" stroke-width="2.2" marker-end="url(#arr-uk)" />
   </svg>
   <figcaption class="diagramma-didascalia">Protezione hardware tramite separazione tra Modalità Utente e Modalità Riservata: i programmi richiedono servizi al Kernel esclusivamente tramite System Call.</figcaption>
 </figure>

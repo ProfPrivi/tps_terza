@@ -1,0 +1,74 @@
+---
+---
+<figure class="diagramma-box not-content">
+  <svg viewBox="0 0 820 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Traduzione indirizzo logico in fisico tramite MMU con registri Base e Limite e protezione da accessi illegali">
+    <defs>
+      <marker id="arr-mmu" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diag-accent)" />
+      </marker>
+    </defs>
+
+    <!-- CPU -->
+    <rect x="20" y="96" width="128" height="86" rx="12" fill="var(--diag-surface)" stroke="var(--diag-accent)" stroke-width="2" />
+    <text x="84" y="132" text-anchor="middle" fill="var(--diag-accent)" font-size="16" font-weight="800">CPU</text>
+    <text x="84" y="154" text-anchor="middle" fill="var(--diag-text)" font-size="11">Genera indirizzo</text>
+    <text x="84" y="169" text-anchor="middle" fill="var(--diag-amber)" font-size="11.5" font-weight="700">LOGICO (es. 346)</text>
+
+    <line x1="148" y1="139" x2="212" y2="139" stroke="var(--diag-accent)" stroke-width="2.2" marker-end="url(#arr-mmu)" />
+
+    <!-- Box MMU -->
+    <rect x="216" y="24" width="356" height="248" rx="14" fill="var(--diag-surface)" stroke="var(--diag-amber)" stroke-width="2" stroke-dasharray="6 4" />
+    <text x="394" y="48" text-anchor="middle" fill="var(--diag-amber)" font-size="13.5" font-weight="800">MMU (Memory Management Unit — Hardware)</text>
+
+    <!-- Registro Limite + Confronto -->
+    <rect x="236" y="64" width="134" height="44" rx="8" fill="var(--diag-bg)" stroke="var(--diag-rose)" stroke-width="1.6" />
+    <text x="303" y="83" text-anchor="middle" fill="var(--diag-rose)" font-size="11" font-weight="700">Registro LIMITE</text>
+    <text x="303" y="100" text-anchor="middle" fill="var(--diag-text)" font-size="12" font-family="monospace" font-weight="700">1.000</text>
+
+    <polygon points="303,124 358,154 303,184 248,154" fill="var(--diag-bg)" stroke="var(--diag-accent)" stroke-width="1.8" />
+    <text x="303" y="158" text-anchor="middle" fill="var(--diag-text)" font-size="11.5" font-weight="800">Log &lt; Lim?</text>
+
+    <line x1="303" y1="108" x2="303" y2="122" stroke="var(--diag-rose)" stroke-width="1.8" marker-end="url(#arr-mmu)" />
+
+    <!-- Caso NO -> Trap -->
+    <line x1="303" y1="184" x2="303" y2="218" stroke="var(--diag-rose)" stroke-width="2" marker-end="url(#arr-mmu)" />
+    <text x="286" y="205" text-anchor="end" fill="var(--diag-rose)" font-size="11" font-weight="800">NO</text>
+    <rect x="232" y="222" width="160" height="36" rx="8" fill="var(--diag-rose-soft)" stroke="var(--diag-rose)" stroke-width="1.8" />
+    <text x="312" y="244" text-anchor="middle" fill="var(--diag-rose)" font-size="11.5" font-weight="800">TRAP: Errore Memoria!</text>
+
+    <!-- Caso SI -> Somma Base -->
+    <line x1="358" y1="154" x2="438" y2="154" stroke="var(--diag-green)" stroke-width="2" marker-end="url(#arr-mmu)" />
+    <text x="392" y="146" text-anchor="middle" fill="var(--diag-green)" font-size="11" font-weight="800">SÌ</text>
+
+    <rect x="422" y="64" width="134" height="44" rx="8" fill="var(--diag-bg)" stroke="var(--diag-green)" stroke-width="1.6" />
+    <text x="489" y="83" text-anchor="middle" fill="var(--diag-green)" font-size="11" font-weight="700">Registro BASE</text>
+    <text x="489" y="100" text-anchor="middle" fill="var(--diag-text)" font-size="12" font-family="monospace" font-weight="700">14.000</text>
+
+    <circle cx="489" cy="154" r="24" fill="var(--diag-green-soft)" stroke="var(--diag-green)" stroke-width="2" />
+    <text x="489" y="161" text-anchor="middle" fill="var(--diag-green)" font-size="22" font-weight="800">+</text>
+    <line x1="489" y1="108" x2="489" y2="128" stroke="var(--diag-green)" stroke-width="1.8" marker-end="url(#arr-mmu)" />
+
+    <text x="489" y="205" text-anchor="middle" fill="var(--diag-muted)" font-size="10.5">14.000 + 346 =</text>
+    <text x="489" y="222" text-anchor="middle" fill="var(--diag-green)" font-size="13" font-family="monospace" font-weight="800">14.346 (Fisico)</text>
+
+    <!-- Freccia verso RAM -->
+    <line x1="513" y1="154" x2="626" y2="154" stroke="var(--diag-green)" stroke-width="2.4" marker-end="url(#arr-mmu)" />
+
+    <!-- RAM Fisica -->
+    <rect x="630" y="24" width="170" height="248" rx="12" fill="var(--diag-surface)" stroke="var(--diag-green)" stroke-width="2" />
+    <text x="715" y="48" text-anchor="middle" fill="var(--diag-green)" font-size="14" font-weight="800">RAM Fisica</text>
+
+    <rect x="646" y="62" width="138" height="44" rx="6" fill="var(--diag-bg)" stroke="var(--diag-border)" />
+    <text x="715" y="88" text-anchor="middle" fill="var(--diag-muted)" font-size="11">Sistema Operativo</text>
+
+    <rect x="646" y="112" width="138" height="84" rx="6" fill="var(--diag-green-soft)" stroke="var(--diag-green)" stroke-width="1.8" />
+    <text x="715" y="132" text-anchor="middle" fill="var(--diag-green)" font-size="11.5" font-weight="800">Processo P₁</text>
+    <text x="715" y="150" text-anchor="middle" fill="var(--diag-text)" font-size="10.5" font-family="monospace">Base: 14.000</text>
+    <text x="715" y="167" text-anchor="middle" fill="var(--diag-amber)" font-size="10.5" font-family="monospace" font-weight="700">→ 14.346</text>
+    <text x="715" y="185" text-anchor="middle" fill="var(--diag-muted)" font-size="10" font-family="monospace">Fine: 14.999</text>
+
+    <rect x="646" y="202" width="138" height="54" rx="6" fill="var(--diag-bg)" stroke="var(--diag-border)" />
+    <text x="715" y="233" text-anchor="middle" fill="var(--diag-muted)" font-size="11">Altri processi</text>
+  </svg>
+  <figcaption class="diagramma-didascalia">Ruolo hardware della MMU: verifica di protezione tramite Registro Limite e rilocazione dinamica sommando il Registro Base.</figcaption>
+</figure>

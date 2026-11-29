@@ -1,0 +1,69 @@
+---
+---
+<figure class="diagramma-box not-content">
+  <svg viewBox="0 0 820 315" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Geometria fisica di un disco magnetico HDD: piatto, tracce concentriche, settori, cilindro e testina">
+    <!-- Vista dall'alto del piatto -->
+    <rect x="20" y="16" width="380" height="282" rx="12" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="1.5" />
+    <text x="210" y="42" text-anchor="middle" fill="var(--diag-accent)" font-size="14" font-weight="800">Geometria di un Piatto Magnetico</text>
+
+    <!-- Cerchi concentrici (Tracce) -->
+    <circle cx="195" cy="172" r="102" fill="var(--diag-bg)" stroke="var(--diag-accent)" stroke-width="2" />
+    <circle cx="195" cy="172" r="80" fill="none" stroke="var(--diag-border)" stroke-width="1.5" />
+    <circle cx="195" cy="172" r="58" fill="none" stroke="var(--diag-amber)" stroke-width="3" />
+    <circle cx="195" cy="172" r="36" fill="none" stroke="var(--diag-border)" stroke-width="1.5" />
+    <circle cx="195" cy="172" r="16" fill="var(--diag-surface-2)" stroke="var(--diag-muted)" stroke-width="2" />
+
+    <!-- Raggi (Settori) -->
+    <g stroke="var(--diag-border)" stroke-width="1">
+      <line x1="195" y1="70" x2="195" y2="156" />
+      <line x1="195" y1="188" x2="195" y2="274" />
+      <line x1="93" y1="172" x2="179" y2="172" />
+      <line x1="211" y1="172" x2="297" y2="172" />
+      <line x1="123" y1="100" x2="184" y2="161" />
+      <line x1="206" y1="183" x2="267" y2="244" />
+      <line x1="267" y1="100" x2="206" y2="161" />
+      <line x1="184" y1="183" x2="123" y2="244" />
+    </g>
+
+    <!-- Evidenziazione di 1 Settore -->
+    <path d="M 195 114 A 58 58 0 0 1 236 131 L 251 116 A 80 80 0 0 0 195 92 Z" fill="var(--diag-green-soft)" stroke="var(--diag-green)" stroke-width="2.2" />
+
+    <!-- Braccio e Testina -->
+    <line x1="345" y1="252" x2="242" y2="152" stroke="var(--diag-rose)" stroke-width="5" stroke-linecap="round" />
+    <circle cx="345" cy="252" r="10" fill="var(--diag-rose-soft)" stroke="var(--diag-rose)" stroke-width="2" />
+    <rect x="234" y="144" width="14" height="14" rx="2" fill="var(--diag-rose)" />
+
+    <!-- Etichette -->
+    <text x="315" y="92" fill="var(--diag-green)" font-size="11.5" font-weight="800">Settore</text>
+    <text x="315" y="106" fill="var(--diag-muted)" font-size="9.5">(512 B / 4 KB)</text>
+    <text x="315" y="138" fill="var(--diag-amber)" font-size="11.5" font-weight="800">Traccia</text>
+    <text x="315" y="218" fill="var(--diag-rose)" font-size="11.5" font-weight="800">Braccio &amp;</text>
+    <text x="315" y="232" fill="var(--diag-rose)" font-size="11.5" font-weight="800">Testina</text>
+
+    <!-- Colonna 2: Cilindro + Tempi di Accesso -->
+    <rect x="420" y="16" width="380" height="282" rx="12" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="1.5" />
+    <text x="610" y="42" text-anchor="middle" fill="var(--diag-accent)" font-size="14" font-weight="800">Cilindro e Tempo di Accesso al Disco</text>
+
+    <!-- Box Cilindro -->
+    <rect x="440" y="58" width="340" height="62" rx="8" fill="var(--diag-bg)" stroke="var(--diag-purple)" stroke-width="1.5" />
+    <text x="610" y="80" text-anchor="middle" fill="var(--diag-purple)" font-size="12.5" font-weight="800">Che cos'è un Cilindro?</text>
+    <text x="610" y="98" text-anchor="middle" fill="var(--diag-text)" font-size="10.5">Tutte le tracce con uguale raggio sui piatti sovrapposti</text>
+    <text x="610" y="113" text-anchor="middle" fill="var(--diag-muted)" font-size="10">(raggiunte insieme dal braccio "a pettine")</text>
+
+    <!-- Formula Tempi di accesso -->
+    <text x="440" y="146" fill="var(--diag-text)" font-size="12.5" font-weight="800">Componenti del Tempo di Accesso:</text>
+
+    <rect x="440" y="158" width="340" height="36" rx="7" fill="var(--diag-rose-soft)" stroke="var(--diag-rose)" />
+    <text x="452" y="180" fill="var(--diag-rose)" font-size="11" font-weight="800">1. Seek Time (sposta braccio)</text>
+    <text x="770" y="180" text-anchor="end" fill="var(--diag-text)" font-size="10.5" font-weight="700">3–12 ms (più lento!)</text>
+
+    <rect x="440" y="202" width="340" height="36" rx="7" fill="var(--diag-amber-soft)" stroke="var(--diag-amber)" />
+    <text x="452" y="224" fill="var(--diag-amber)" font-size="11" font-weight="800">2. Rotational Latency</text>
+    <text x="770" y="224" text-anchor="end" fill="var(--diag-text)" font-size="10.5">½ giro medio (~4 ms)</text>
+
+    <rect x="440" y="246" width="340" height="36" rx="7" fill="var(--diag-green-soft)" stroke="var(--diag-green)" />
+    <text x="452" y="268" fill="var(--diag-green)" font-size="11" font-weight="800">3. Transfer Time (lettura bit)</text>
+    <text x="770" y="268" text-anchor="end" fill="var(--diag-text)" font-size="10.5">&lt; 0,1 ms (rapido)</text>
+  </svg>
+  <figcaption class="diagramma-didascalia">Struttura geometrica di un Hard Disk magnetico (tracce, settori, cilindri) e scomposizione del tempo di accesso (dominato dal Seek Time).</figcaption>
+</figure>

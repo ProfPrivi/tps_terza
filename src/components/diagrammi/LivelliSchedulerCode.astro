@@ -1,0 +1,69 @@
+---
+---
+<figure class="diagramma-box not-content">
+  <svg viewBox="0 0 820 305" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="I tre livelli di scheduler (lungo, medio e breve termine) e le code di schedulazione">
+    <defs>
+      <marker id="arr-sch" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diag-accent)" />
+      </marker>
+    </defs>
+
+    <!-- Job Queue / Disco -->
+    <rect x="20" y="92" width="118" height="72" rx="10" fill="var(--diag-surface)" stroke="var(--diag-purple)" stroke-width="1.8" />
+    <text x="79" y="122" text-anchor="middle" fill="var(--diag-purple)" font-size="12.5" font-weight="800">Nuovi Job</text>
+    <text x="79" y="142" text-anchor="middle" fill="var(--diag-muted)" font-size="10.5">(su Disco)</text>
+
+    <!-- Long-term scheduler -->
+    <line x1="138" y1="128" x2="188" y2="128" stroke="var(--diag-accent)" stroke-width="2.2" marker-end="url(#arr-sch)" />
+    <rect x="132" y="24" width="142" height="50" rx="8" fill="var(--diag-purple-soft)" stroke="var(--diag-purple)" />
+    <text x="203" y="45" text-anchor="middle" fill="var(--diag-purple)" font-size="11" font-weight="800">Scheduler Lungo T.</text>
+    <text x="203" y="62" text-anchor="middle" fill="var(--diag-text)" font-size="10">Controlla grado multiprog.</text>
+    <line x1="165" y1="74" x2="165" y2="124" stroke="var(--diag-purple)" stroke-dasharray="3 3" stroke-width="1.5" />
+
+    <!-- Ready Queue -->
+    <rect x="192" y="92" width="185" height="72" rx="10" fill="var(--diag-surface)" stroke="var(--diag-accent)" stroke-width="2" />
+    <text x="284" y="114" text-anchor="middle" fill="var(--diag-accent)" font-size="13" font-weight="800">Ready Queue (RAM)</text>
+    <rect x="208" y="125" width="44" height="26" rx="5" fill="var(--diag-accent-soft)" stroke="var(--diag-accent)" />
+    <text x="230" y="142" text-anchor="middle" fill="var(--diag-text)" font-size="11" font-weight="700">P₃</text>
+    <rect x="262" y="125" width="44" height="26" rx="5" fill="var(--diag-accent-soft)" stroke="var(--diag-accent)" />
+    <text x="284" y="142" text-anchor="middle" fill="var(--diag-text)" font-size="11" font-weight="700">P₂</text>
+    <rect x="316" y="125" width="44" height="26" rx="5" fill="var(--diag-accent)" />
+    <text x="338" y="142" text-anchor="middle" fill="var(--diag-bg)" font-size="11" font-weight="800">P₁</text>
+
+    <!-- Short-term scheduler -->
+    <line x1="377" y1="128" x2="465" y2="128" stroke="var(--diag-accent)" stroke-width="2.5" marker-end="url(#arr-sch)" />
+    <rect x="340" y="24" width="200" height="50" rx="8" fill="var(--diag-green-soft)" stroke="var(--diag-green)" />
+    <text x="440" y="45" text-anchor="middle" fill="var(--diag-green)" font-size="10.5" font-weight="800">Scheduler Breve T. + Dispatcher</text>
+    <text x="440" y="62" text-anchor="middle" fill="var(--diag-text)" font-size="9.5">Sceglie il prossimo (millisecondi!)</text>
+    <line x1="422" y1="74" x2="422" y2="124" stroke="var(--diag-green)" stroke-dasharray="3 3" stroke-width="1.5" />
+
+    <!-- CPU -->
+    <rect x="470" y="88" width="142" height="80" rx="12" fill="var(--diag-green-soft)" stroke="var(--diag-green)" stroke-width="2.2" />
+    <text x="541" y="122" text-anchor="middle" fill="var(--diag-green)" font-size="16" font-weight="800">CPU</text>
+    <text x="541" y="144" text-anchor="middle" fill="var(--diag-text)" font-size="11">Esegue il processo</text>
+
+    <!-- Uscita Terminated -->
+    <line x1="612" y1="128" x2="672" y2="128" stroke="var(--diag-accent)" stroke-width="2.2" marker-end="url(#arr-sch)" />
+    <rect x="676" y="98" width="124" height="60" rx="10" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="1.6" />
+    <text x="738" y="124" text-anchor="middle" fill="var(--diag-text)" font-size="12.5" font-weight="700">Terminated</text>
+    <text x="738" y="143" text-anchor="middle" fill="var(--diag-muted)" font-size="10.5">Rilascia risorse</text>
+
+    <!-- Coda Waiting / I/O -->
+    <path d="M 541 168 L 541 240 L 455 240" fill="none" stroke="var(--diag-amber)" stroke-width="2" marker-end="url(#arr-sch)" />
+    <text x="550" y="210" fill="var(--diag-amber)" font-size="10.5" font-weight="700">Richiesta I/O</text>
+
+    <rect x="260" y="208" width="190" height="64" rx="10" fill="var(--diag-amber-soft)" stroke="var(--diag-amber)" stroke-width="1.8" />
+    <text x="355" y="234" text-anchor="middle" fill="var(--diag-amber)" font-size="12.5" font-weight="800">Waiting Queue (I/O)</text>
+    <text x="355" y="254" text-anchor="middle" fill="var(--diag-text)" font-size="10.5">Attesa disco, rete, tastiera</text>
+
+    <path d="M 260 240 L 220 240 L 220 168" fill="none" stroke="var(--diag-accent)" stroke-width="2" marker-end="url(#arr-sch)" />
+    <text x="158" y="215" fill="var(--diag-muted)" font-size="10">I/O finito</text>
+
+    <!-- Medium-term scheduler (Swapping) -->
+    <rect x="610" y="208" width="190" height="64" rx="10" fill="var(--diag-rose-soft)" stroke="var(--diag-rose)" stroke-width="1.6" />
+    <text x="705" y="232" text-anchor="middle" fill="var(--diag-rose)" font-size="11.5" font-weight="800">Scheduler Medio Termine</text>
+    <text x="705" y="250" text-anchor="middle" fill="var(--diag-text)" font-size="10">Swapping temporaneo</text>
+    <text x="705" y="264" text-anchor="middle" fill="var(--diag-muted)" font-size="9.5">(RAM ↔ Disco se RAM piena)</text>
+  </svg>
+  <figcaption class="diagramma-didascalia">Collaborazione tra i tre livelli di scheduler (lungo, medio e breve termine) e transito dei processi tra Ready Queue, CPU e Waiting Queue.</figcaption>
+</figure>
