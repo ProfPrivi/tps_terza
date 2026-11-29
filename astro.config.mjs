@@ -9,6 +9,10 @@ export default defineConfig({
     integrations: [
         starlight({
             title: 'Appunti di TPS per la Terza',
+            tableOfContents: {
+                minHeadingLevel: 2,
+                maxHeadingLevel: 4,
+            },
             logo: {
                 src: './src/assets/greppi_net.png',
             },
