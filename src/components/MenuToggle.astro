@@ -1,8 +1,10 @@
 ---
 import Default from '@astrojs/starlight/components/ThemeSelect.astro';
 import type { Props } from '@astrojs/starlight/props';
+
+const sitePrefix = (import.meta.env.BASE_URL || '/').replace(/^\/+|\/+$/g, '').replace(/[^a-z0-9_-]/gi, '_') || 'site';
 ---
-<div class="lim-toolbar">
+<div class="lim-toolbar" data-lim-prefix={sitePrefix}>
   <button
     type="button"
     data-lim-action="zoom-out"
@@ -109,8 +111,9 @@ import type { Props } from '@astrojs/starlight/props';
     if (window.__tpsLimToolbarInit) return;
     window.__tpsLimToolbarInit = true;
 
-    const KEY_FULLSCREEN = 'tps_terza_schermo_intero';
-    const KEY_ZOOM = 'tps_terza_zoom';
+    const prefix = document.querySelector('.lim-toolbar')?.getAttribute('data-lim-prefix') || 'site';
+    const KEY_FULLSCREEN = `${prefix}_schermo_intero`;
+    const KEY_ZOOM = `${prefix}_zoom`;
 
     function safeGet(key) {
       try {
